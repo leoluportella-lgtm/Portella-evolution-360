@@ -31,6 +31,9 @@ const nativeSet=Storage.prototype.setItem;let activeUser=null,syncing=false,debo
 const premiumRecordKeys=new Set(["pe360_mapa_tecnico","pe360_preparacao_fisica","pe360_recuperacao","pe360_mentalidade","pe360_biblioteca","pe360_marcos_jornada","pe360_desafios","pe360_lutas","pe360_hall_conquistas","pe360_diario_aulas","pe360_academia_mensalidades","pe360_financeiro","pe360_competicoes"]);
 const isPremiumRecordKey=key=>premiumRecordKeys.has(key)||String(key||'').startsWith('pe360_f360_');
 const recordsTableForKey=key=>isPremiumRecordKey(key)?'pe360_premium_records':'user_records';
+const healthConsentVersion='health-2026-12-17-v1';
+window.PE360_CHECK_HEALTH_CONSENT=async()=>{if(!activeUser)throw new Error('Entre na sua conta para continuar.');const {data,error}=await client.from('pe360_user_consents').select('user_id').eq('document_type','health_data').eq('document_version',healthConsentVersion).maybeSingle();if(error)throw error;return !!data};
+window.PE360_RECORD_HEALTH_CONSENT=async()=>{if(!activeUser)throw new Error('Entre na sua conta para continuar.');if(await window.PE360_CHECK_HEALTH_CONSENT())return true;const {error}=await client.from('pe360_user_consents').insert({user_id:activeUser.id,document_type:'health_data',document_version:healthConsentVersion});if(error&&error.code!=='23505')throw error;return true};
 const mediaBucket='pe360-private-media',mediaUrlCache=new Map();
 function isInlineMediaRecord(key,raw){try{if(key==='pe360_foto_perfil')return /^data:image\//i.test(String(raw||''));if(key==='pe360_professor_profile'){const p=JSON.parse(raw||'{}');return /^data:image\//i.test(String(p.foto||''))}return false}catch{return false}}
 function dataUrlBlob(data){const parts=String(data).split(','),mime=(parts[0].match(/data:([^;]+)/)||[])[1]||'image/jpeg',bin=atob(parts[1]||''),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:mime})}
