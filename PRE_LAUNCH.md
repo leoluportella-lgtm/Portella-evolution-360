@@ -196,3 +196,9 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 ### PWA e cache offline
 - A auditoria encontrou o service worker pré-carregando versões antigas dos módulos, inclusive o painel financeiro administrativo removido da área pública. Atualizei a lista de arquivos do app shell, removi o script administrativo e incrementei o cache para `portella-evolution-360-v38`.
 - O teste de instalação/atualização do PWA em Android ainda precisa ser realizado no aparelho físico.
+
+
+### Alinhamento da validade Premium
+- O frontend agora exige `plan_code` conhecido (`premium` ou `academy`), status ativo, início preenchido e já ocorrido, e expiração preenchida e futura.
+- Essa regra coincide com as políticas RLS da tabela Premium; planos sem início/expiração não são tratados como acesso pago válido.
+- O webhook mapeia o plano de catálogo `athlete_premium` para entitlement `premium`, conforme a regra RLS aplicada. O plano Academia continua inativo.
