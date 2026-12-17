@@ -57,10 +57,11 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 
 ## Auditoria técnica — 17/12/2026
 - Supabase: projeto ativo e saudável; verificações de segurança, desempenho e saúde concluídas.
-- Nenhum achado crítico de segurança foi retornado pelo diagnóstico. Permanecem avisos de otimização de políticas RLS (18 ocorrências), uma política permissiva redundante/concorrente no SELECT de eventos sociais e recomendações de índices não cobertas que foram tratadas nesta revisão. Reexecutar o diagnóstico após as mudanças para confirmar o estado final.
-- O aviso sobre múltiplas políticas de SELECT em eventos sociais requer decisão funcional: manter leitura pública para usuários autenticados ou restringir eventos aos organizadores. Não alterar sem validar a experiência desejada.
+- Nenhum achado crítico de segurança foi retornado pelo diagnóstico; verificações de segurança, desempenho e saúde concluíram sem falha crítica.
+- As 18 ocorrências de otimização das políticas RLS foram corrigidas usando avaliação estável de auth.uid().
+- A política permissiva redundante de eventos sociais foi dividida em permissões específicas de criação, edição e exclusão; a leitura permanece disponível para usuários autenticados. O aviso de políticas permissivas duplicadas desapareceu.
+- Os cinco índices de chaves estrangeiras foram criados e a verificação não aponta mais chaves estrangeiras sem índice. Como o projeto ainda tem pouco uso, alguns índices aparecem como ainda não utilizados; isso é informativo, não falha de segurança.
 - A barreira Premium continua principalmente na interface. É necessário implementar e testar autorização no servidor para qualquer operação ou dado Premium antes de vender acesso como protegido.
-- Os índices de chaves estrangeiras foram criados; confirmar no próximo diagnóstico se o linter deixou de apontá-los.
 - As funções de checkout e exclusão de conta foram redeployadas com a correção de extração do token Bearer. Ainda precisam de teste funcional com conta descartável autenticada.
 
 ## Bloqueadores atuais
