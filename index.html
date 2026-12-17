@@ -54,4 +54,4 @@ form('#form-agenda','agenda',d=>({...d,criado:new Date().toISOString()}));
 const today=new Date().toISOString().slice(0,10);document.querySelectorAll('input[type=date]').forEach(x=>x.value=today);
 refresh();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA indisponível:', err)));
-</script><script src="./modules.js?v=4"></script><script src="./advanced.js?v=1"></script><script src="./social.js?v=1"></script></body></html>
+</script><script src="./modules.js?v=5"></script><script src="./advanced.js?v=1"></script><script src="./social.js?v=1"></script></body></html>
