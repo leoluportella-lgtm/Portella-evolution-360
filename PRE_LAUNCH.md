@@ -151,3 +151,9 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 - A leitura do webhook confirmou que o pedido de catálogo `athlete_premium` é convertido para `plan_code = 'premium'` na tabela `pe360_entitlements`.
 - Corrigi as quatro políticas RLS de `pe360_premium_records` para exigir exatamente `plan_code = 'premium'`, status ativo, início já ocorrido e expiração futura. Isso alinha a autorização do banco ao valor efetivamente gravado pelo webhook.
 - A saída segura agora também preserva o cache local quando fotos ainda estão em Base64 por falha temporária de upload. O acesso offline fica bloqueado enquanto os dados permanecem vinculados à conta anterior.
+
+
+### Exclusão de conta e arquivos privados
+- A função `delete-account` foi atualizada para localizar e remover arquivos do usuário nos dois buckets privados existentes: `pe360-private-media` e `athlete-private`, antes de excluir a conta Auth.
+- A função está ativa na versão 3 e mantém validação JWT e reautenticação por senha.
+- Ainda falta teste funcional com conta descartável contendo arquivos em ambos os buckets; não executar exclusão de conta real como teste.
