@@ -2,7 +2,7 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const get=k=>{try{return JSON.parse(localStorage.getItem('pe360_'+k)||'[]')}catch{return []}};
+const get=k=>{try{const v=JSON.parse(localStorage.getItem('pe360_'+k)||'[]');return Array.isArray(v)?v.filter(x=>!x?.__pe360_deleted):v}catch{return []}};
 const nav=$('.nav'),home=$('#page-inicio');
 if(!nav||!home)return;
 const premiumModules=new Set(['analytics','desempenho','relatorios','mapa','biblioteca','fisico','recuperacao','mentalidade','jornada','competicoes','competitor','hall','desafios','academia','financeiro','custo','mensal']);
