@@ -33,8 +33,9 @@ Deno.serve(async (req) => {
     if (!order || !["pending", "paid"].includes(order.status)) return new Response("ok", { status: 200 });
 
     if (eventName === "refunded") {
-      if (order.status !== "paid" || order.transaction_nsu !== transactionNsu || order.invoice_slug !== slug) {
-        console.warn("Refund event does not match a paid order", orderNsu);
+      if (!["pending", "paid"].includes(order.status) ||
+          (order.status === "paid" && (order.transaction_nsu !== transactionNsu || order.invoice_slug !== slug))) {
+        console.warn("Refund event does not match an eligible order", orderNsu);
         return new Response("ok", { status: 200 });
       }
       const refundCheckRes = await fetch("https://api.checkout.infinitepay.io/payment_check", {
