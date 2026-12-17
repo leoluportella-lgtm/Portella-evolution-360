@@ -13,25 +13,24 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   try {
     const event = await req.json();
-    const orderNsu = String(event.order_nsu || "");
-    const transactionNsu = String(event.transaction_nsu || "");
-    const slug = String(event.invoice_slug || event.slug || "");
-    const eventName = String(event.event || event.type || "");
+    const orderNsu = String(event.order_nsu || "").slice(0, 128);
+    const transactionNsu = String(event.transaction_nsu || "").slice(0, 128);
+    const slug = String(event.invoice_slug || event.slug || "").slice(0, 256);
+    const eventName = String(event.event || event.type || "").toLowerCase();
     if (!orderNsu) return new Response("Missing order_nsu", { status: 400 });
-
-    // InfinitePay webhooks are unsigned: never grant access based on this payload alone.
     if (eventName && eventName !== "paid") return new Response("ok", { status: 200 });
     if (!transactionNsu || !slug) return new Response("ok", { status: 200 });
 
+    // Webhooks are unsigned. Access is granted only after independent payment_check validation.
     const { base, headers } = getAdmin();
     const orderRes = await fetch(
-      `${base}/rest/v1/pe360_payment_orders?select=id,amount_cents,status&order_nsu=eq.${encodeURIComponent(orderNsu)}&limit=1`,
+      `${base}/rest/v1/pe360_payment_orders?select=id,owner_id,plan_code,amount_cents,status,created_at&order_nsu=eq.${encodeURIComponent(orderNsu)}&limit=1`,
       { headers },
     );
     if (!orderRes.ok) throw new Error("Order lookup failed");
     const rows = await orderRes.json();
     const order = rows[0];
-    if (!order || order.status === "paid") return new Response("ok", { status: 200 });
+    if (!order || !["pending", "paid"].includes(order.status)) return new Response("ok", { status: 200 });
 
     const checkRes = await fetch("https://api.checkout.infinitepay.io/payment_check", {
       method: "POST",
@@ -50,22 +49,21 @@ Deno.serve(async (req) => {
       return new Response("ok", { status: 200 });
     }
 
-    const patchRes = await fetch(
-      `${base}/rest/v1/pe360_payment_orders?order_nsu=eq.${encodeURIComponent(orderNsu)}&status=eq.pending`,
-      {
-        method: "PATCH",
-        headers: { ...headers, Prefer: "return=minimal" },
-        body: JSON.stringify({
-          status: "paid",
-          invoice_slug: slug,
-          transaction_nsu: transactionNsu,
-          capture_method: String(check.capture_method || event.capture_method || ""),
-          receipt_url: String(event.receipt_url || ""),
-          updated_at: new Date().toISOString(),
-        }),
-      },
-    );
-    if (!patchRes.ok) throw new Error("Could not update paid order");
+    const grantRes = await fetch(`${base}/rest/v1/rpc/pe360_confirm_paid_order`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        p_order_id: order.id,
+        p_invoice_slug: slug,
+        p_transaction_nsu: transactionNsu,
+        p_capture_method: String(check.capture_method || event.capture_method || "").slice(0, 100),
+        p_receipt_url: String(event.receipt_url || "").slice(0, 2048),
+      }),
+    });
+    if (!grantRes.ok) {
+      console.error("Could not atomically confirm payment and grant entitlement", orderNsu, grantRes.status);
+      throw new Error("Payment confirmation could not be committed");
+    }
     return new Response("ok", { status: 200 });
   } catch (e) {
     console.error("infinitepay-webhook:", e);
