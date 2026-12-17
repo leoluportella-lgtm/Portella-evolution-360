@@ -42,8 +42,11 @@ Deno.serve(async (req) => {
         slug,
       }),
     });
+    if (!checkRes.ok) {
+      throw new Error("InfinitePay payment_check is temporarily unavailable");
+    }
     const check = await checkRes.json();
-    if (!checkRes.ok || check.success !== true || check.paid !== true ||
+    if (check.success !== true || check.paid !== true ||
         Number(check.amount) !== Number(order.amount_cents)) {
       console.warn("InfinitePay payment not confirmed for order", orderNsu);
       return new Response("ok", { status: 200 });
