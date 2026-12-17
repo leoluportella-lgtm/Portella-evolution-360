@@ -24,6 +24,11 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Validar JavaScript
+        run: |
+          node --check modules.js
+          node --check advanced.js
+          node --check social.js
       - name: Preparar arquivos do site
         uses: actions/upload-pages-artifact@v3
         with:
