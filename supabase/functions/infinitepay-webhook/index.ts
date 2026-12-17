@@ -18,19 +18,45 @@ Deno.serve(async (req) => {
     const slug = String(event.invoice_slug || event.slug || "").slice(0, 256);
     const eventName = String(event.event || event.type || "").toLowerCase();
     if (!orderNsu) return new Response("Missing order_nsu", { status: 400 });
-    if (eventName && eventName !== "paid") return new Response("ok", { status: 200 });
+    if (eventName && !["paid", "refunded"].includes(eventName)) return new Response("ok", { status: 200 });
     if (!transactionNsu || !slug) return new Response("ok", { status: 200 });
 
     // Webhooks are unsigned. Access is granted only after independent payment_check validation.
     const { base, headers } = getAdmin();
     const orderRes = await fetch(
-      `${base}/rest/v1/pe360_payment_orders?select=id,owner_id,plan_code,amount_cents,status,created_at&order_nsu=eq.${encodeURIComponent(orderNsu)}&limit=1`,
+      `${base}/rest/v1/pe360_payment_orders?select=id,owner_id,plan_code,amount_cents,status,created_at,invoice_slug,transaction_nsu&order_nsu=eq.${encodeURIComponent(orderNsu)}&limit=1`,
       { headers },
     );
     if (!orderRes.ok) throw new Error("Order lookup failed");
     const rows = await orderRes.json();
     const order = rows[0];
     if (!order || !["pending", "paid"].includes(order.status)) return new Response("ok", { status: 200 });
+
+    if (eventName === "refunded") {
+      if (order.status !== "paid" || order.transaction_nsu !== transactionNsu || order.invoice_slug !== slug) {
+        console.warn("Refund event does not match a paid order", orderNsu);
+        return new Response("ok", { status: 200 });
+      }
+      const refundCheckRes = await fetch("https://api.checkout.infinitepay.io/payment_check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ handle: "portellareis", order_nsu: orderNsu, transaction_nsu: transactionNsu, slug }),
+      });
+      if (!refundCheckRes.ok) throw new Error("InfinitePay refund verification is temporarily unavailable");
+      const refundCheck = await refundCheckRes.json();
+      if (refundCheck.success !== true || refundCheck.paid !== false ||
+          Number(refundCheck.amount) !== Number(order.amount_cents)) {
+        console.warn("Refund not independently confirmed for order", orderNsu);
+        return new Response("ok", { status: 200 });
+      }
+      const refundRes = await fetch(`${base}/rest/v1/rpc/pe360_process_refunded_order`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ p_order_id: order.id, p_transaction_nsu: transactionNsu, p_invoice_slug: slug }),
+      });
+      if (!refundRes.ok) throw new Error("Verified refund could not be committed");
+      return new Response("ok", { status: 200 });
+    }
 
     const checkRes = await fetch("https://api.checkout.infinitepay.io/payment_check", {
       method: "POST",
