@@ -34,3 +34,10 @@ Próximas etapas recomendadas:
 ## Privacidade
 
 Os dados desta versão são armazenados no armazenamento local do navegador. Limpar os dados do navegador pode apagar os registros. Não use esta versão para armazenar informações sensíveis.
+
+
+### Graduação infantil e adulta
+- Visualização ilustrada das faixas com cores correspondentes.
+- Cadastro de categoria infantil ou adulto, faixa, graus, data e professor responsável.
+- Histórico de graduação e destaque da graduação atual.
+- Sequências configuradas como referência; validação final conforme federação e professor da equipe.
