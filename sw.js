@@ -1,5 +1,5 @@
-const CACHE_NAME = 'portella-evolution-360-v57';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './modules.js?v=9', './advanced.js?v=3', './social.js?v=4', './social-cloud.js?v=5', './evolution.js?v=8', './layout.js?v=4', './evolution-graphs.js?v=3', './cloud-sync.js?v=33', './comercial.js?v=4', './vendas.html', './termos.html', './privacidade.html', './pendencias.js?v=9'];
+const CACHE_NAME = 'portella-evolution-360-v59';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './modules.js?v=9', './advanced.js?v=3', './social.js?v=4', './social-cloud.js?v=5', './evolution.js?v=8', './layout.js?v=4', './evolution-graphs.js?v=3', './cloud-sync.js?v=34', './comercial.js?v=4', './vendas.html', './termos.html', './privacidade.html', './pendencias.js?v=10'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
   self.skipWaiting();
