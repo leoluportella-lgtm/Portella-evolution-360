@@ -8,7 +8,7 @@ Plataforma web responsiva para apoiar a jornada de praticantes de Jiu-Jitsu.
 - Registro de treinos (data, Gi/No-Gi, professor, resumo e percepção do treino).
 - TATAME MEMORY 360: biblioteca pessoal de técnicas, categorias, anotações e links de referência.
 - Agenda pessoal de treinos e compromissos.
-- Estrutura inicial do SOCIAL DO TATAME 360.
+- Estrutura inicial do SOCIAL DO TATAME 360.\n- Perfil do atleta com dados esportivos e objetivos.\n- Controle de presenças e frequência.\n- Histórico de graduações e graus.\n- Histórico de competições e resultados.\n- Financeiro pessoal do atleta (custos e pendências).\n- Relatórios pessoais de treinos, presença e custos.
 - Interface em português, responsiva, com identidade visual azul-marinho, branco e dourado.
 - Base PWA: manifesto, ícone e service worker para instalação e cache do aplicativo.
 
