@@ -29,7 +29,7 @@ const status=(s)=>{const el=$('#pe360-cloud-status');if(el)el.innerHTML='<i></i>
 const msg=s=>{$('#pe360-auth-message').textContent=s};
 const nativeSet=Storage.prototype.setItem;let activeUser=null,syncing=false,debounce={},offline=false;
 const premiumRecordKeys=new Set(["pe360_mapa_tecnico","pe360_preparacao_fisica","pe360_recuperacao","pe360_mentalidade","pe360_biblioteca","pe360_marcos_jornada","pe360_desafios","pe360_lutas","pe360_hall_conquistas","pe360_diario_aulas","pe360_academia_mensalidades","pe360_financeiro","pe360_competicoes"]);
-const isPremiumRecordKey=key=>premiumRecordKeys.has(key);
+const isPremiumRecordKey=key=>premiumRecordKeys.has(key)||String(key||'').startsWith('pe360_f360_');
 const recordsTableForKey=key=>isPremiumRecordKey(key)?'pe360_premium_records':'user_records';
 const mediaBucket='pe360-private-media',mediaUrlCache=new Map();
 function isInlineMediaRecord(key,raw){try{if(key==='pe360_foto_perfil')return /^data:image\//i.test(String(raw||''));if(key==='pe360_professor_profile'){const p=JSON.parse(raw||'{}');return /^data:image\//i.test(String(p.foto||''))}return false}catch{return false}}
