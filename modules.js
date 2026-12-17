@@ -69,6 +69,6 @@ function refreshProfileBelt(){const form=$('#pe-perfil');if(!form)return;const c
 $('#pe-profile-category').addEventListener('change',refreshProfileBelt);$('#pe-profile-rank').addEventListener('change',refreshProfileBelt);$('#pe-profile-degrees').addEventListener('change',refreshProfileBelt);refreshProfileBelt();
 $('#pe-belt-category').addEventListener('change',refreshBeltOptions);$('#pe-belt-rank').addEventListener('change',refreshBeltOptions);$('#pe-belt-degrees').addEventListener('change',refreshBeltOptions);refreshBeltOptions();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;const k=b.dataset.remove,rows=get(k);rows.splice(Number(b.dataset.index),1);put(k,rows);render()});
-const today=new Date().toISOString().slice(0,10);document.querySelectorAll('#page-presencas input[type=date],#page-graduacao input[type=date],#page-competicoes input[type=date],#page-financeiro input[type=date]').forEach(x=>x.value=today);
+const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();document.querySelectorAll('#page-presencas input[type=date],#page-graduacao input[type=date],#page-competicoes input[type=date],#page-financeiro input[type=date]').forEach(x=>x.value=today);
 render();
 })()
