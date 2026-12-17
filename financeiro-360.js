@@ -7,7 +7,7 @@ const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const read=k=>{try{const v=JSON.parse(localStorage.getItem('pe360_f360_'+k)||'[]');return Array.isArray(v)?v.filter(x=>!x?.__pe360_deleted):v}catch{return []}};
 const write=(k,v)=>localStorage.setItem('pe360_f360_'+k,JSON.stringify(v));
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const today=()=>new Date().toISOString().slice(0,10), month=()=>today().slice(0,7);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}, month=()=>today().slice(0,7);
 const root=$('#page-financeiro'); if(!root)return;
 const plansDefault=[
  {id:'free',name:'Aluno Free',price:0,fee:0,active:true,notes:'Acesso básico e relatórios essenciais'},
