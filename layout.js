@@ -29,6 +29,7 @@ const extras=buttons.filter(b=>!used.has(b.dataset.page));if(extras.length)addGr
 const stats=home.querySelector('.stats');if(stats)stats.insertAdjacentElement('afterend',directory);else home.appendChild(directory);
 directory.addEventListener('click',e=>{const tile=e.target.closest('[data-open-page]');if(!tile)return;const target=nav.querySelector('[data-page="'+tile.dataset.openPage+'"]');if(target)target.click()});
 profileCard.addEventListener('click',e=>{if(e.target.closest('[data-open-page]')){const target=nav.querySelector('[data-page="perfil"]');if(target)target.click()}});
+const photoPreview=$('#pe-profile-photo-preview');if(photoPreview&&window.MutationObserver)new MutationObserver(renderProfile).observe(photoPreview,{childList:true,subtree:true});
 document.addEventListener('submit',e=>{if(e.target&&e.target.id==='pe-perfil')setTimeout(renderProfile,0)});
 document.addEventListener('change',e=>{if(e.target&&['pe-profile-photo','pe-profile-camera'].includes(e.target.id))setTimeout(renderProfile,100)});
 window.addEventListener('storage',e=>{if(!e.key||e.key==='pe360_perfil'||e.key==='pe360_foto_perfil')renderProfile()});
