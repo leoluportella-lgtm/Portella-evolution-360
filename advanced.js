@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
-const get=k=>{try{return JSON.parse(localStorage.getItem('pe360_'+k)||'[]')}catch{return []}};
+const get=k=>{try{const v=JSON.parse(localStorage.getItem('pe360_'+k)||'[]');return Array.isArray(v)?v.filter(x=>!x?.__pe360_deleted):v}catch{return []}};
 const put=(k,v)=>localStorage.setItem('pe360_'+k,JSON.stringify(v));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
