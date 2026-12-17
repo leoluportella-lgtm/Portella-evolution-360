@@ -157,3 +157,11 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 - A função `delete-account` foi atualizada para localizar e remover arquivos do usuário nos dois buckets privados existentes: `pe360-private-media` e `athlete-private`, antes de excluir a conta Auth.
 - A função está ativa na versão 3 e mantém validação JWT e reautenticação por senha.
 - Ainda falta teste funcional com conta descartável contendo arquivos em ambos os buckets; não executar exclusão de conta real como teste.
+
+
+### Sincronização por registro — melhoria implementada
+- O sincronizador agora identifica itens de listas por ID, data de criação ou chave determinística derivada do registro.
+- Ao editar um item, o cliente atualiza `updated_at`; ao excluir um item de uma lista, registra um tombstone com `__pe360_deleted`, `deleted_at` e `updated_at`.
+- O merge escolhe a versão mais recente do mesmo item e mantém tombstones para que exclusões sejam propagadas entre dispositivos. Os módulos ocultam tombstones da interface.
+- Registros legados sem ID utilizam campos de criação existentes ou uma identidade determinística baseada no conteúdo. Itens legados sem identidade estável ainda exigem atenção especial.
+- A melhoria foi validada pelo pipeline de sintaxe JavaScript; ainda falta teste funcional de edição simultânea e exclusão em dois dispositivos para confirmar o comportamento real sob concorrência.
