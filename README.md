@@ -50,12 +50,12 @@ Esta versão é uma aplicação web/PWA estática com Supabase Auth, persistênc
 - Checkout avulso InfinitePay com confirmação server-side do pagamento via `payment_check`.
 
 ### Ainda não disponível como serviço comercial completo
-1. Recuperação de senha e fluxo completo de gestão de conta.
+1. Recuperação de senha implementada no código, pendente de teste com e-mail real; exclusão de conta e gestão completa ainda pendentes.
 2. Testes reais de sincronização, conflitos, exclusões e restauração em dois ou mais dispositivos.
 3. Assinatura recorrente automática, gestão de renovação e cobrança de inadimplência.
-4. Liberação automática dos recursos Premium após pagamento confirmado. A tabela segura de entitlement já foi criada, mas o webhook ainda não a atualiza e o app ainda não aplica as permissões.
+4. O webhook agora confirma o pagamento e grava o entitlement com prazo configurado; o aplicativo consulta o entitlement e bloqueia a navegação de módulos Premium. A aplicação ainda é uma barreira de interface, não um controle server-side de dados.
 5. Planos comerciais configurados: os valores do catálogo permanecem sem preço e o checkout não deve criar cobranças até a decisão comercial.
-6. Social online parcial: mural, reações, denúncias, encontros e mensagens privadas estão conectados ao banco com RLS; comunidades, diretório de atletas, convites, grupos e painel de moderação central ainda não estão concluídos. O destinatário de mensagem precisa ser informado pelo UUID da conta.
+6. Social online parcial: mural, reações, denúncias, encontros e mensagens privadas estão conectados ao banco com RLS; comunidades, diretório de atletas, convites, grupos, bloqueios e painel de moderação central ainda não estão concluídos. O destinatário de mensagem precisa ser informado pelo UUID da conta.
 7. Conta autenticada de professor, vínculo de alunos e validação remota de graduações.
 8. IA Sensei conversacional conectada a um modelo; a versão atual é determinística e local.
 9. Notificações push e lembretes fora do aplicativo.
