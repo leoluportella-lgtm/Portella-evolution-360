@@ -53,6 +53,18 @@ Deno.serve(async (req) => {
     if (!plan || !Number.isInteger(plan.amount_cents) || plan.amount_cents < 100) {
       return json({ error: "Este plano está indisponível ou ainda não tem preço configurado. Nenhuma cobrança foi criada.", code: "PLAN_PRICE_NOT_CONFIGURED" }, 409);
     }
+    const entitlementRes = await fetch(`${base}/rest/v1/pe360_entitlements?select=plan_code,status,starts_at,expires_at&user_id=eq.${encodeURIComponent(user.id)}&limit=1`, { headers });
+    if (!entitlementRes.ok) throw new Error("Não foi possível validar o acesso atual.");
+    const currentEntitlements = await entitlementRes.json();
+    const current = currentEntitlements[0];
+    const currentActive = !!current && current.status === "active" &&
+      ["premium", "academy"].includes(current.plan_code) &&
+      !!current.starts_at && Date.parse(current.starts_at) <= Date.now() &&
+      !!current.expires_at && Date.parse(current.expires_at) > Date.now();
+    const targetPlan = planCode === "athlete_premium" ? "premium" : "academy";
+    if (currentActive && current.plan_code !== targetPlan) {
+      return json({ error: "Você já possui outro plano ativo. Aguarde o vencimento ou solicite suporte antes de trocar de plano.", code: "ACTIVE_DIFFERENT_PLAN" }, 409);
+    }
     const orderNsu = crypto.randomUUID();
     const orderRes = await fetch(`${base}/rest/v1/pe360_payment_orders`, {
       method: "POST",
