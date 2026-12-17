@@ -2,6 +2,13 @@
 
 Este guia separa o que já está implementado do que precisa ser aprovado pelo titular antes de receber dinheiro de clientes.
 
+## Estratégia comercial aprovada
+- Plano Atleta Premium — preço de lançamento aprovado: **R$ 19,90 por 30 dias** (pagamento único).
+- Preço regular planejado após validação do lançamento: **R$ 29,90 por 30 dias** (pagamento único). A mudança será feita manualmente quando houver decisão de encerrar o preço de lançamento; não há reajuste automático.
+- A estratégia de preços foi aprovada, mas **as cobranças permanecem desativadas**.
+- No catálogo Supabase, o plano `athlete_premium` está configurado em 1990 centavos, duração de 30 dias e `active = false`. O estado inativo impede a oferta de checkout pelo catálogo.
+- O plano Academia / Professor permanece desativado e não deve ser vendido.
+
 ## Já implementado
 - Página pública de apresentação em `vendas.html`.
 - Cadastro/login por Supabase Auth, recuperação de senha, exportação de dados e exclusão de conta com reautenticação.
@@ -23,15 +30,10 @@ Este guia separa o que já está implementado do que precisa ser aprovado pelo t
 
 Sem esse segredo, o checkout recusa criar link. A chave é exigida para ativar `single_payment` e `valid_until`, impedindo links reutilizáveis sem expiração.
 
-### 2. Aprovar preço e duração
-A tabela `public.pe360_plan_catalog` tem os campos `amount_cents` e `duration_days`. Ambos permanecem nulos de propósito. O checkout só cria cobrança se os dois estiverem configurados.
+### 2. Ativação comercial — ainda não autorizada
+O preço de lançamento e a duração já foram aprovados e configurados, mas o plano está intencionalmente inativo (`active = false`). **Não alterar para ativo, não publicar checkout e não realizar cobranças até autorização explícita do titular.**
 
-Não configure o plano Academia / Professor para venda: os recursos administrativos de academia ainda não estão completos.
-
-Depois da aprovação do titular, configurar somente o plano `athlete_premium` com:
-- preço em centavos (ex.: R$ 19,90 = 1990);
-- duração em dias (ex.: 30);
-- `active = true`.
+Quando o titular autorizar a abertura das vendas, confirmar antes todos os bloqueadores deste documento. O preço regular de R$ 29,90 só deve substituir o preço de lançamento mediante nova decisão operacional, após validação do lançamento.
 
 ### 3. Completar dados comerciais e legais
 Preencher nos documentos `termos.html` e `privacidade.html`:
@@ -65,7 +67,6 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 - As funções de checkout e exclusão de conta foram redeployadas com a correção de extração do token Bearer. Ainda precisam de teste funcional com conta descartável autenticada.
 
 ## Bloqueadores atuais
-- Preço e duração do Atleta Premium ainda não aprovados/configurados.
 - API Key InfinitePay ainda precisa ser cadastrada como segredo no Supabase.
 - Identificação legal e canal de atendimento ainda não informados.
 - Testes ponta a ponta com usuários reais ainda não executados.
