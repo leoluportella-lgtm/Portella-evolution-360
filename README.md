@@ -22,7 +22,7 @@ Plataforma web responsiva para apoiar a jornada de praticantes de Jiu-Jitsu.
 - Meu Professor: registro de feedback e orientações.
 - Graduações infantis e adultas, histórico de competições, financeiro esportivo e relatórios.
 - Evolution Analytics 360, Meu Desempenho 360, Minha Academia Financeira e Meu Custo por Treino.
-- Social do Tatame 360: mural, comunidades, parceiros, encontros, avisos e rascunhos de mensagens locais.
+- Social do Tatame 360: mural multiusuário, reações, denúncias, encontros e mensagens privadas por identificador de conta; comunidades e perfis de parceiros permanecem locais.
 - Diário de Aula integrado: posições registradas na aula podem alimentar o Tatame Memory e o Mapa Técnico, evitando redigitação.
 
 ## Como executar
@@ -47,17 +47,17 @@ Esta versão é uma aplicação web/PWA estática com Supabase Auth, persistênc
 1. Recuperação de senha e fluxo completo de gestão de conta.
 2. Testes reais de sincronização, conflitos, exclusões e restauração em dois ou mais dispositivos.
 3. Assinatura recorrente automática, gestão de renovação e cobrança de inadimplência.
-4. Liberação automática dos recursos Premium após pagamento confirmado.
+4. Liberação automática dos recursos Premium após pagamento confirmado. A tabela segura de entitlement já foi criada, mas o webhook ainda não a atualiza e o app ainda não aplica as permissões.
 5. Planos comerciais configurados: os valores do catálogo permanecem sem preço e o checkout não deve criar cobranças até a decisão comercial.
-6. Social multiusuário, mensagens entregues, grupos compartilhados e moderação central.
+6. Social online parcial: mural, reações, denúncias, encontros e mensagens privadas estão conectados ao banco com RLS; comunidades, diretório de atletas, convites, grupos e painel de moderação central ainda não estão concluídos. O destinatário de mensagem precisa ser informado pelo UUID da conta.
 7. Conta autenticada de professor, vínculo de alunos e validação remota de graduações.
 8. IA Sensei conversacional conectada a um modelo; a versão atual é determinística e local.
 9. Notificações push e lembretes fora do aplicativo.
-10. Armazenamento remoto privado de fotos, vídeos e certificados; fotografias ainda podem ficar no armazenamento local do navegador.
+10. Bucket privado de mídia com políticas por usuário já criado; upload, visualização com URL assinada, gestão de arquivos e migração das fotos locais ainda precisam ser integrados.
 
 Não anunciar recursos como assinatura recorrente, comunidade online, IA conversacional ou liberação Premium automática antes da implementação e dos testes correspondentes.
 
-Os dados locais podem ser apagados se o usuário limpar os dados do navegador. Faça backup antes de trocar de aparelho. A sincronização em nuvem reduz esse risco, mas não substitui uma rotina validada de backup e restauração.
+Os dados locais podem ser apagados se o usuário limpar os dados do navegador. Faça backup antes de trocar de aparelho. A sincronização em nuvem reduz esse risco, mas não substitui uma rotina validada de backup e restauração. O algoritmo atual ainda precisa de resolução robusta de conflitos para alterações simultâneas; listas genéricas não devem ser tratadas como merge sem perda.
 
 ## Privacidade e segurança
 
