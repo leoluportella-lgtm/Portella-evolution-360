@@ -28,12 +28,15 @@ const top=$('.top');if(top){const acct=document.createElement('div');acct.id='pe
 const status=(s)=>{const el=$('#pe360-cloud-status');if(el)el.innerHTML='<i></i>'+s};
 const msg=s=>{$('#pe360-auth-message').textContent=s};
 const nativeSet=Storage.prototype.setItem;let activeUser=null,syncing=false,debounce={},offline=false;
+const premiumRecordKeys=new Set(["pe360_mapa_tecnico","pe360_preparacao_fisica","pe360_recuperacao","pe360_mentalidade","pe360_biblioteca","pe360_marcos_jornada","pe360_desafios","pe360_lutas","pe360_hall_conquistas","pe360_diario_aulas","pe360_academia_mensalidades","pe360_financeiro","pe360_competicoes"]);
+const isPremiumRecordKey=key=>premiumRecordKeys.has(key);
+const recordsTableForKey=key=>isPremiumRecordKey(key)?'pe360_premium_records':'user_records';
 function localKeys(){return Object.keys(localStorage).filter(k=>k.startsWith('pe360_')&&!k.startsWith('pe360_sync_deleted_'))}
 function deletedMarker(key){return 'pe360_sync_deleted_'+encodeURIComponent(key)}
-async function pushDeleted(marker){const raw=localStorage.getItem(marker);if(!raw||!activeUser)return;const item=parse(raw);const {error}=await client.from('user_records').upsert({owner_id:activeUser.id,namespace:'app',record_key:item.key,payload:{__pe360_deleted:true,deleted_at:item.deleted_at}},{onConflict:'owner_id,namespace,record_key'});if(error)throw error;nativeRemove.call(localStorage,marker)}
+async function pushDeleted(marker){const raw=localStorage.getItem(marker);if(!raw||!activeUser)return;const item=parse(raw);if(isPremiumRecordKey(item.key)&&!window.PE360_ACCESS?.hasPremium)return;const table=recordsTableForKey(item.key);const {error}=await client.from(table).upsert({owner_id:activeUser.id,namespace:'app',record_key:item.key,payload:{__pe360_deleted:true,deleted_at:item.deleted_at}},{onConflict:'owner_id,namespace,record_key'});if(error)throw error;nativeRemove.call(localStorage,marker)}
 function parse(v){try{return JSON.parse(v)}catch{return v}}
 function merge(a,b){if(Array.isArray(a)&&Array.isArray(b)){const m=new Map();[...a,...b].forEach(x=>m.set(JSON.stringify(x),x));return [...m.values()]}return b===undefined?a:b}
-async function pushKey(key){if(!activeUser||syncing)return;const raw=localStorage.getItem(key);if(raw===null)return;const {error}=await client.from('user_records').upsert({owner_id:activeUser.id,namespace:'app',record_key:key,payload:{value:parse(raw)}},{onConflict:'owner_id,namespace,record_key'});if(error)throw error}
+async function pushKey(key){if(!activeUser||syncing)return;if(isPremiumRecordKey(key)&&!window.PE360_ACCESS?.hasPremium)return;const raw=localStorage.getItem(key);if(raw===null)return;const table=recordsTableForKey(key);const {error}=await client.from(table).upsert({owner_id:activeUser.id,namespace:'app',record_key:key,payload:{value:parse(raw)}},{onConflict:'owner_id,namespace,record_key'});if(error)throw error}
 async function recordPendingConsent(session){
  const pending=parse(localStorage.getItem('pe360_pending_consent')||'null');
  if(!pending||String(pending.email||'').toLowerCase()!==String(session?.user?.email||'').toLowerCase())return true;
@@ -69,12 +72,13 @@ async function syncAll(){
   const {data,error}=await client.from('user_records').select('record_key,payload,updated_at').eq('namespace','app');
   if(error)throw error;
   const remote=new Map((data||[]).map(x=>[x.record_key,x]));
+  if(window.PE360_ACCESS?.hasPremium){const premiumResult=await client.from('pe360_premium_records').select('record_key,payload,updated_at').eq('namespace','app');if(premiumResult.error)throw premiumResult.error;for(const row of (premiumResult.data||[]))remote.set(row.record_key,row);}
   for(const marker of Object.keys(localStorage).filter(k=>k.startsWith('pe360_sync_deleted_'))){
-   const item=parse(localStorage.getItem(marker)||'null');if(!item?.key)continue;
+   const item=parse(localStorage.getItem(marker)||'null');if(!item?.key)continue;if(isPremiumRecordKey(item.key)&&!window.PE360_ACCESS?.hasPremium)continue;
    const row=remote.get(item.key),remoteDeleted=row?.payload?.__pe360_deleted===true;
    const remoteStamp=row?.payload?.deleted_at||row?.updated_at||'';
    if(!row||(!remoteDeleted&&item.deleted_at>remoteStamp)||remoteDeleted&&item.deleted_at>remoteStamp){
-    const {error:e}=await client.from('user_records').upsert({owner_id:activeUser.id,namespace:'app',record_key:item.key,payload:{__pe360_deleted:true,deleted_at:item.deleted_at}},{onConflict:'owner_id,namespace,record_key'});
+    const table=recordsTableForKey(item.key);const {error:e}=await client.from(table).upsert({owner_id:activeUser.id,namespace:'app',record_key:item.key,payload:{__pe360_deleted:true,deleted_at:item.deleted_at}},{onConflict:'owner_id,namespace,record_key'});
     if(e)throw e;
     remote.set(item.key,{payload:{__pe360_deleted:true,deleted_at:item.deleted_at},updated_at:item.deleted_at});
    }
@@ -89,11 +93,12 @@ async function syncAll(){
    if(JSON.stringify(combined)!==JSON.stringify(local)){nativeSet.call(localStorage,key,JSON.stringify(combined));needsReload=true}
   }
   for(const key of localKeys()){
+   if(isPremiumRecordKey(key)&&!window.PE360_ACCESS?.hasPremium)continue;
    const value=parse(localStorage.getItem(key)),row=remote.get(key);
    if(row?.payload?.__pe360_deleted===true)continue;
    const cloud=row?.payload?.value;
    if(cloud===undefined||JSON.stringify(merge(value,cloud))!==JSON.stringify(cloud)){
-    const {error:e}=await client.from('user_records').upsert({owner_id:activeUser.id,namespace:'app',record_key:key,payload:{value}},{onConflict:'owner_id,namespace,record_key'});
+    const table=recordsTableForKey(key);const {error:e}=await client.from(table).upsert({owner_id:activeUser.id,namespace:'app',record_key:key,payload:{value}},{onConflict:'owner_id,namespace,record_key'});
     if(e)throw e;
    }
   }
@@ -108,7 +113,7 @@ const nativeRemove=Storage.prototype.removeItem;
 Storage.prototype.removeItem=function(key){nativeRemove.call(this,key);if(this===localStorage&&typeof key==='string'&&key.startsWith('pe360_')&&!key.startsWith('pe360_sync_deleted_')){const marker=deletedMarker(key),item={key,deleted_at:new Date().toISOString()};nativeSet.call(localStorage,marker,JSON.stringify(item));if(activeUser&&!syncing){clearTimeout(debounce[marker]);debounce[marker]=setTimeout(()=>pushDeleted(marker).then(()=>status('Nuvem sincronizada')).catch(e=>{console.error(e);status('Aguardando conexão')}),500)}}};
 function showApp(){wall.style.display='none'}
 function showOnline(){offline=false;showApp();if(activeUser){status('Conectado: '+(activeUser.email||'conta'));if(signout)signout.style.display='inline-block'}}
-async function finishLogin(session){activeUser=session.user;status('Validando conta…');const consented=await ensureConsent(session);if(!consented){activeUser=null;await client.auth.signOut({scope:'local'});return}status('Conectando…');const synced=await syncAll();await refreshAccess();if(wall.style.display!=='none')showOnline();if(!synced)status('Conta conectada — sincronização pendente');}
+async function finishLogin(session){activeUser=session.user;status('Validando conta…');const consented=await ensureConsent(session);if(!consented){activeUser=null;await client.auth.signOut({scope:'local'});return}status('Conectando…');await refreshAccess();const synced=await syncAll();if(wall.style.display!=='none')showOnline();if(!synced)status('Conta conectada — sincronização pendente');}
 $('#pe360-auth-form').addEventListener('submit',async e=>{e.preventDefault();const email=$('#pe360-email').value.trim(),password=$('#pe360-password').value;$('#pe360-login').disabled=true;msg('Entrando…');try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await finishLogin(data.session)}catch(e){msg(e.message||'Não foi possível entrar.')}finally{$('#pe360-login').disabled=false}});
 $('#pe360-signup').addEventListener('click',async()=>{const email=$('#pe360-email').value.trim(),password=$('#pe360-password').value;if(!$('#pe360-accept-terms').checked){msg('Confirme que tem 18 anos ou mais e aceite os Termos e a Política de Privacidade.');return}if(!email||password.length<6){msg('Informe um e-mail válido e uma senha com pelo menos 6 caracteres.');return}localStorage.setItem('pe360_pending_consent',JSON.stringify({email:email.toLowerCase(),accepted_at:new Date().toISOString()}));$('#pe360-signup').disabled=true;msg('Criando sua conta…');try{const {data,error}=await client.auth.signUp({email,password});if(error)throw error;if(data.session){await finishLogin(data.session)}else{msg('Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre no aplicativo.')}}catch(e){msg(e.message||'Não foi possível criar a conta.')}finally{$('#pe360-signup').disabled=false}});
 $('#pe360-forgot').addEventListener('click',async()=>{const email=$('#pe360-email').value.trim();if(!email){msg('Informe seu e-mail para receber o link de recuperação.');return}try{const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;msg('Se o e-mail estiver cadastrado, enviaremos um link para redefinir sua senha.');}catch(e){msg('Não foi possível solicitar a recuperação: '+e.message)}});
