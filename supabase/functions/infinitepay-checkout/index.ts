@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     const plans = await planRes.json();
     const plan = plans[0];
     if (!plan || !Number.isInteger(plan.amount_cents) || plan.amount_cents < 100) {
-      return json({ error: "O preço deste plano ainda não foi configurado. Nenhuma cobrança foi criada.", code: "PLAN_PRICE_NOT_CONFIGURED" }, 409);
+      return json({ error: "Este plano está indisponível ou ainda não tem preço configurado. Nenhuma cobrança foi criada.", code: "PLAN_PRICE_NOT_CONFIGURED" }, 409);
     }
     const orderNsu = crypto.randomUUID();
     const orderRes = await fetch(`${base}/rest/v1/pe360_payment_orders`, {
@@ -79,7 +79,8 @@ Deno.serve(async (req) => {
         },
       }),
     });
-    const payData = await payRes.json();
+    let payData: { url?: string } = {};
+    try { payData = await payRes.json(); } catch { /* A resposta pode não ser JSON; o pedido será marcado como falha abaixo. */ }
     if (!payRes.ok || !payData.url) {
       await fetch(`${base}/rest/v1/pe360_payment_orders?order_nsu=eq.${orderNsu}`, {
         method: "PATCH", headers: adminHeaders(secret, isNewSecret),
@@ -87,10 +88,11 @@ Deno.serve(async (req) => {
       });
       return json({ error: "A InfinitePay não conseguiu gerar o link agora. Tente novamente." }, 502);
     }
-    await fetch(`${base}/rest/v1/pe360_payment_orders?order_nsu=eq.${orderNsu}`, {
+    const savedLink = await fetch(`${base}/rest/v1/pe360_payment_orders?order_nsu=eq.${orderNsu}`, {
       method: "PATCH", headers: adminHeaders(secret, isNewSecret),
       body: JSON.stringify({ checkout_url: payData.url, updated_at: new Date().toISOString() }),
     });
+    if (!savedLink.ok) console.error("Checkout URL could not be persisted for order", orderNsu);
     return json({ checkout_url: payData.url, order_nsu: orderNsu, amount_cents: plan.amount_cents });
   } catch (e) {
     console.error("infinitepay-checkout:", e);
