@@ -178,3 +178,8 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 ### Financeiro 360 protegido
 - A auditoria confirmou que o módulo Financeiro 360 usa a família de chaves `pe360_f360_*`. Essas chaves agora são classificadas como Premium no sincronizador e bloqueadas na tabela genérica por RLS; o sincronizador as direciona à tabela protegida `pe360_premium_records`.
 - O acesso ao painel Financeiro 360 permanece submetido ao bloqueio Premium da navegação. A validação com conta Free e Premium ainda é necessária.
+
+
+### Separação do painel financeiro administrativo
+- A auditoria identificou que `financeiro-360.js` injeta um painel de gestor (receitas, planos e estratégia de negócio) sobre a página de finanças do atleta. Como ainda não existe autorização administrativa por papel/usuário, removi esse script do carregamento público para não expor controles de gestão a assinantes comuns.
+- O arquivo foi preservado no repositório para futura integração em uma área administrativa protegida. A tela de custos do atleta permanece disponível sob a regra Premium.
