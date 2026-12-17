@@ -73,7 +73,7 @@ async function syncAll(){
  }catch(e){console.error('Falha na sincronização:',e);status('Falha na nuvem — dados locais preservados');msg('Não foi possível sincronizar: '+(e.message||'verifique sua conexão.'));return false}
  finally{syncing=false}
 }
-Storage.prototype.setItem=function(key,value){nativeSet.call(this,key,value);if(typeof key==='string'&&key.startsWith('pe360_')&&activeUser&&!syncing){clearTimeout(debounce[key]);debounce[key]=setTimeout(()=>pushKey(key).then(()=>status('Nuvem sincronizada')).catch(e=>{console.error(e);status('Aguardando conexão')}),500)}};
+Storage.prototype.setItem=function(key,value){nativeSet.call(this,key,value);if(this===localStorage&&typeof key==='string'&&key.startsWith('pe360_')&&!key.startsWith('pe360_sync_deleted_'))nativeRemove.call(localStorage,deletedMarker(key));if(typeof key==='string'&&key.startsWith('pe360_')&&activeUser&&!syncing){clearTimeout(debounce[key]);debounce[key]=setTimeout(()=>pushKey(key).then(()=>status('Nuvem sincronizada')).catch(e=>{console.error(e);status('Aguardando conexão')}),500)}};
 const nativeRemove=Storage.prototype.removeItem;
 Storage.prototype.removeItem=function(key){nativeRemove.call(this,key);if(this===localStorage&&typeof key==='string'&&key.startsWith('pe360_')&&!key.startsWith('pe360_sync_deleted_')){const marker=deletedMarker(key),item={key,deleted_at:new Date().toISOString()};nativeSet.call(localStorage,marker,JSON.stringify(item));if(activeUser&&!syncing){clearTimeout(debounce[marker]);debounce[marker]=setTimeout(()=>pushDeleted(marker).then(()=>status('Nuvem sincronizada')).catch(e=>{console.error(e);status('Aguardando conexão')}),500)}}};
 function showApp(){wall.style.display='none'}
