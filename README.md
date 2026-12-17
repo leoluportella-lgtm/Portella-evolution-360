@@ -2,15 +2,26 @@
 
 Plataforma web responsiva para apoiar a jornada de praticantes de Jiu-Jitsu.
 
-## Primeira versão publicada no repositório
+## Módulos disponíveis nesta versão
 
-- Visão geral com indicadores pessoais.
-- Registro de treinos (data, Gi/No-Gi, professor, resumo e percepção do treino).
-- TATAME MEMORY 360: biblioteca pessoal de técnicas, categorias, anotações e links de referência.
-- Agenda pessoal de treinos e compromissos.
-- Estrutura inicial do SOCIAL DO TATAME 360.\n- Perfil do atleta com dados esportivos e objetivos.\n- Controle de presenças e frequência.\n- Histórico de graduações e graus.\n- Histórico de competições e resultados.\n- Financeiro pessoal do atleta (custos e pendências).\n- Relatórios pessoais de treinos, presença e custos.
-- Interface em português, responsiva, com identidade visual azul-marinho, branco e dourado.
-- Base PWA: manifesto, ícone e service worker para instalação e cache do aplicativo.
+- Visão geral e indicadores pessoais.
+- Meu DNA / Perfil do atleta, fotografia, faixa e graus ilustrados.
+- Diário de treinos, presenças e agenda.
+- TATAME MEMORY 360: biblioteca pessoal de técnicas, anotações e links.
+- Mapa de Evolução Técnica: categorias e cinco níveis de domínio.
+- Preparação Física 360: registros pessoais de testes e capacidades físicas.
+- Saúde e Recuperação: check-ins de sono, disposição, fadiga, hidratação e descanso.
+- Mentalidade de Campeão: metas e reflexões.
+- IA Sensei local: consultas determinísticas sobre os registros existentes; não é ainda um modelo de IA conectado.
+- Biblioteca de Conhecimento: referências e links organizados.
+- Meu Caminho até a Faixa-Preta: linha do tempo de treinos, graduações, competições e marcos pessoais.
+- Competitor Mode: dossiê de lutas, placar, vantagens, punições e aprendizados.
+- Hall of Champions 360: medalhas, participações, certificados e histórias de conquistas.
+- Desafios 360: metas pessoais e progresso.
+- Meu Professor: registro de feedback e orientações.
+- Graduações infantis e adultas, histórico de competições, financeiro esportivo e relatórios.
+- Evolution Analytics 360, Meu Desempenho 360, Minha Academia Financeira e Meu Custo por Treino.
+- Social do Tatame 360: mural, comunidades, parceiros, encontros, avisos e rascunhos de mensagens locais.
 
 ## Como executar
 
@@ -20,24 +31,30 @@ Abra o endereço publicado do projeto em um navegador moderno. Para testar local
 
 Depois que o site estiver hospedado em HTTPS, abra-o no Chrome, use o menu ⋮ e escolha **Instalar app** ou **Adicionar à tela inicial** (o texto pode variar).
 
-## Estado atual e próximos passos
+## Estado técnico e limites importantes
 
-Esta é a primeira entrega funcional de interface e armazenamento local. Os registros ficam no navegador e no dispositivo em que foram criados. Ainda não há autenticação, banco de dados em nuvem, sincronização entre aparelhos, perfis de academia, mural social ativo, notificações push ou pagamentos.
+Esta entrega continua sendo uma aplicação estática/PWA com armazenamento local no navegador. Os módulos novos foram conectados à navegação e salvam registros no dispositivo atual.
 
-Próximas etapas recomendadas:
-1. Publicar com HTTPS (GitHub Pages ou hospedagem equivalente).
-2. Testar em Android, tablet e computador e corrigir eventuais problemas.
-3. Definir autenticação e banco de dados para sincronização segura entre dispositivos.
-4. Implementar gestão da academia, presença, perfis e permissões.
-5. Construir o SOCIAL DO TATAME 360 com moderação e controles de privacidade.
+Ainda não estão concluídos:
+1. Autenticação real, contas individuais e recuperação de senha.
+2. Banco de dados remoto, sincronização segura entre dispositivos e backup automático em nuvem.
+3. Social multiusuário real, mensagens entregues, grupos compartilhados e moderação central.
+4. Conta autenticada de professor, validação remota de graduações e avaliação oficial.
+5. IA Sensei conversacional conectada a um modelo e com acesso seguro aos dados do aluno.
+6. Notificações push e lembretes fora do aplicativo.
+7. Pagamentos, assinaturas FREE/PRO e gestão de permissões comerciais.
+8. Armazenamento remoto de fotos, vídeos e certificados.
 
-## Privacidade
+Esses recursos dependem de infraestrutura de servidor, autenticação, banco de dados e serviços externos. Não são simulados como se já funcionassem. Os dados locais podem ser apagados se o usuário limpar os dados do navegador; exportação/backup local deve ser feita antes de trocar de aparelho.
 
-Os dados desta versão são armazenados no armazenamento local do navegador. Limpar os dados do navegador pode apagar os registros. Não use esta versão para armazenar informações sensíveis.
+## Privacidade e segurança
 
+Os dados desta versão são armazenados no navegador e neste dispositivo. Não use esta versão local para guardar informações sensíveis. O lançamento comercial deverá implementar LGPD, permissões por perfil, consentimento para menores, controle de compartilhamento e armazenamento seguro.
 
-### Graduação infantil e adulta
-- Visualização ilustrada das faixas com cores correspondentes.
-- Cadastro de categoria infantil ou adulto, faixa, graus, data e professor responsável.
-- Histórico de graduação e destaque da graduação atual.
-- Sequências configuradas como referência; validação final conforme federação e professor da equipe.
+## Identidade visual
+
+Azul-marinho, branco e dourado. Assinatura: **PORTELLA EVOLUTION 360 — BY PORTELLA JIU-JITSU**. Slogan: **Sua jornada. Sua evolução. Seu legado.**
+
+## Histórico de preservação
+
+Antes da ampliação dos módulos, foi criada a branch de segurança `backup/antes-modulos-originais-2026-12-17`. A branch anterior `backup/evolucao-2026-12-17` também foi preservada. Não remover nem substituir módulos existentes sem registrar a justificativa e criar backup prévio.
