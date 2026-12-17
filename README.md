@@ -6,8 +6,9 @@ Plataforma web responsiva para apoiar a jornada de praticantes de Jiu-Jitsu.
 
 - Visão geral e indicadores pessoais.
 - Meu DNA / Perfil do atleta, fotografia, faixa e graus ilustrados.
-- Diário de treinos, presenças e agenda.
-- TATAME MEMORY 360: biblioteca pessoal de técnicas, anotações e links.
+- Diário de treinos, presenças e agenda, com registro de duração e quantidade de rolas.
+- Ditado por voz opcional nos campos de texto, quando suportado pelo navegador.
+- TATAME MEMORY 360: biblioteca pessoal de técnicas, anotações, status de aprendizagem e múltiplos links de vídeo.
 - Mapa de Evolução Técnica: categorias e cinco níveis de domínio.
 - Preparação Física 360: registros pessoais de testes e capacidades físicas.
 - Saúde e Recuperação: check-ins de sono, disposição, fadiga, hidratação e descanso.
@@ -22,6 +23,7 @@ Plataforma web responsiva para apoiar a jornada de praticantes de Jiu-Jitsu.
 - Graduações infantis e adultas, histórico de competições, financeiro esportivo e relatórios.
 - Evolution Analytics 360, Meu Desempenho 360, Minha Academia Financeira e Meu Custo por Treino.
 - Social do Tatame 360: mural, comunidades, parceiros, encontros, avisos e rascunhos de mensagens locais.
+- Diário de Aula integrado: posições registradas na aula podem alimentar o Tatame Memory e o Mapa Técnico, evitando redigitação.
 
 ## Como executar
 
