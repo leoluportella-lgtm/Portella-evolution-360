@@ -105,3 +105,23 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 5. Concluir configuração comercial, documentação legal e testes de pagamento somente após autorização expressa para qualquer pagamento real.
 
 **Restrições mantidas:** não ativar o catálogo `athlete_premium`, não criar links de cobrança, não realizar pagamentos reais e não ativar o plano Academia/Professor.
+
+
+## Execução técnica adicional — 17/12/2026
+
+### Armazenamento e autorização Premium — primeira etapa implementada
+- Criada a tabela dedicada `public.pe360_premium_records`, com RLS habilitado e políticas separadas de SELECT, INSERT, UPDATE e DELETE.
+- As quatro políticas exigem o próprio usuário autenticado e uma assinatura `athlete_premium` ativa, iniciada e ainda não expirada. A autorização é verificada no banco, não apenas na interface.
+- O conjunto inicial de chaves Premium foi mapeado e roteado no sincronizador para a tabela protegida: mapa técnico, preparação física, recuperação, mentalidade, biblioteca, marcos da jornada, desafios, lutas, conquistas do Hall, diário de aulas, mensalidades, financeiro e competições.
+- As quatro políticas da tabela genérica `user_records` agora recusam essas chaves Premium, inclusive em operações de leitura e escrita.
+- O sincronizador atualiza o entitlement antes da sincronização e, quando o acesso Premium está ativo, lê/grava os registros Premium na tabela protegida. Sem acesso ativo, preserva os dados Premium locais e não tenta enviá-los para a tabela Free.
+- O arquivo `index.html` foi atualizado para carregar `cloud-sync.js?v=12`, evitando reutilização do arquivo antigo em cache.
+- A auditoria encontrou zero registros em `user_records` e zero em `pe360_premium_records` no momento da mudança; nenhuma linha existente precisou ser migrada ou removida.
+- Verificação pós-migração confirmou RLS habilitado, quatro políticas Premium e quatro políticas genéricas. O catálogo dos planos Atleta Premium e Academia/Professor continua com `active = false`.
+- Diagnóstico Supabase posterior: verificações de segurança, desempenho e saúde concluídas; nenhum achado de severidade warning ou critical retornado.
+
+### O que ainda falta validar nesta etapa
+- Testar a leitura e escrita com uma conta Premium ativa real e com uma conta Free, incluindo expiração e tentativa de acesso direto à tabela.
+- Validar em dois dispositivos o comportamento de sincronização e exclusão. A resolução de conflitos de edição simultânea por ID/versão ainda não está concluída.
+- A proteção de dados está preparada no banco, mas não declarar o fluxo Premium ponta a ponta pronto para venda antes dos testes com contas reais.
+- Não foram ativadas cobranças, links de pagamento ou qualquer plano.
