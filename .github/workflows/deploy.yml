@@ -38,6 +38,8 @@ jobs:
         run: node --check advanced.js
       - name: Validar Social do Tatame 360
         run: node --check social.js && node --check social-cloud.js
+      - name: Validar todos os arquivos JavaScript
+        run: for file in *.js; do node --check "$file"; done
       - name: Preparar arquivos do site
         uses: actions/upload-pages-artifact@v3
         with:
