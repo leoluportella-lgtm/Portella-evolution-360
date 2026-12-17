@@ -7,7 +7,7 @@ const $=s=>document.querySelector(s);
 if(!window.supabase?.createClient){console.error('Supabase SDK não carregado');return}
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 window.PE360_CLOUD=client;
-window.PE360_ACCESS={plan_code:'free',status:'inactive',expires_at:null,hasPremium:false,has:(plan)=>plan==='free'};
+window.PE360_USER_ID=null;window.PE360_ACCESS={plan_code:'free',status:'inactive',expires_at:null,hasPremium:false,has:(plan)=>plan==='free'};
 const css=document.createElement('style');css.textContent=`
 #pe360-auth-wall{position:fixed;inset:0;z-index:99999;background:rgba(9,18,34,.78);display:grid;place-items:center;padding:18px}
 #pe360-auth-card{width:min(100%,440px);background:#fff;border-radius:18px;padding:24px;box-shadow:0 20px 70px #0005}
@@ -35,6 +35,11 @@ const healthConsentVersion='health-2026-12-17-v1';
 window.PE360_CHECK_HEALTH_CONSENT=async()=>{if(!activeUser)throw new Error('Entre na sua conta para continuar.');const {data,error}=await client.from('pe360_user_consents').select('user_id').eq('document_type','health_data').eq('document_version',healthConsentVersion).is('revoked_at',null).maybeSingle();if(error)throw error;return !!data};
 window.PE360_RECORD_HEALTH_CONSENT=async()=>{if(!activeUser)throw new Error('Entre na sua conta para continuar.');if(await window.PE360_CHECK_HEALTH_CONSENT())return true;const {error}=await client.from('pe360_user_consents').upsert({user_id:activeUser.id,document_type:'health_data',document_version:healthConsentVersion,accepted_at:new Date().toISOString(),revoked_at:null},{onConflict:'user_id,document_type,document_version'});if(error)throw error;return true};
 window.PE360_REVOKE_HEALTH_CONSENT=async()=>{if(!activeUser)throw new Error('Entre na sua conta para continuar e sincronizar a revogação.');const {data,error}=await client.from('pe360_user_consents').update({revoked_at:new Date().toISOString()}).eq('document_type','health_data').eq('document_version',healthConsentVersion).is('revoked_at',null).select('user_id');if(error)throw error;return !!(data&&data.length)};
+window.PE360_ACADEMY_LIST=async()=>{if(!activeUser)throw new Error('Entre na sua conta para consultar convites.');const {data,error}=await client.from('pe360_academy_memberships').select('id,academy_owner_id,athlete_id,role,status,academy_name,athlete_email,academy_owner_email,created_at').or('academy_owner_id.eq.'+activeUser.id+',athlete_id.eq.'+activeUser.id).order('created_at',{ascending:false});if(error)throw error;return data||[]};
+window.PE360_ACADEMY_INVITE=async(email,academyName)=>{if(!activeUser)throw new Error('Entre na sua conta para convidar alunos.');const {data,error}=await client.rpc('pe360_invite_athlete_by_email',{p_email:email,p_academy_name:academyName||null});if(error)throw error;return data};
+window.PE360_ACADEMY_ACCEPT=async(id)=>{if(!activeUser)throw new Error('Entre na sua conta para aceitar o convite.');const {error}=await client.rpc('pe360_accept_academy_invite',{p_membership_id:id});if(error)throw error;return true};
+window.PE360_ACADEMY_DECLINE=async(id)=>{if(!activeUser)throw new Error('Entre na sua conta para recusar o convite.');const {error}=await client.rpc('pe360_decline_academy_invite',{p_membership_id:id});if(error)throw error;return true};
+window.PE360_ACADEMY_REVOKE=async(id)=>{if(!activeUser)throw new Error('Entre na sua conta para remover o vínculo.');const {error}=await client.rpc('pe360_revoke_academy_membership',{p_membership_id:id});if(error)throw error;return true};
 const mediaBucket='pe360-private-media',mediaUrlCache=new Map();
 function isInlineMediaRecord(key,raw){try{if(key==='pe360_foto_perfil')return /^data:image\//i.test(String(raw||''));if(key==='pe360_professor_profile'){const p=JSON.parse(raw||'{}');return /^data:image\//i.test(String(p.foto||''))}return false}catch{return false}}
 function dataUrlBlob(data){const parts=String(data).split(','),mime=(parts[0].match(/data:([^;]+)/)||[])[1]||'image/jpeg',bin=atob(parts[1]||''),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:mime})}
@@ -78,7 +83,8 @@ async function ensureConsent(session){
  return await recordPendingConsent(session);
 }
 async function refreshAccess(){
- if(!activeUser){window.PE360_ACCESS={plan_code:'free',status:'inactive',expires_at:null,hasPremium:false,has:(plan)=>plan==='free'};window.dispatchEvent(new Event('pe360-access-updated'));return}
+ if(!activeUser){window.PE360_USER_ID=null;window.PE360_ACCESS={plan_code:'free',status:'inactive',expires_at:null,hasPremium:false,has:(plan)=>plan==='free'};window.dispatchEvent(new Event('pe360-access-updated'));return}
+ window.PE360_USER_ID=activeUser.id;
  const {data,error}=await client.from('pe360_entitlements').select('plan_code,status,starts_at,expires_at').eq('user_id',activeUser.id).maybeSingle();
  if(error){console.warn('Não foi possível consultar o plano:',error);return}
  const now=Date.now(),valid=!!data&&data.status==='active'&&['premium','academy'].includes(data.plan_code)&&!!data.starts_at&&Date.parse(data.starts_at)<=now&&!!data.expires_at&&Date.parse(data.expires_at)>now;
