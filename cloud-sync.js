@@ -43,6 +43,8 @@ async function recordPendingConsent(session){
  localStorage.removeItem('pe360_pending_consent');return true;
 }
 async function ensureConsent(session){
+ const pending=parse(localStorage.getItem('pe360_pending_consent')||'null');
+ if(pending&&String(pending.email||'').toLowerCase()===String(session?.user?.email||'').toLowerCase()){const saved=await recordPendingConsent(session);if(!saved)return false}
  const {data,error}=await client.from('pe360_user_consents').select('document_type,document_version').eq('user_id',session.user.id);
  if(error){msg('Não foi possível validar os aceites obrigatórios. Tente novamente.');return false}
  const accepted=new Set((data||[]).map(x=>x.document_type+':'+x.document_version));
