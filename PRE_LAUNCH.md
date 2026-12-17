@@ -165,3 +165,11 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 - O merge escolhe a versão mais recente do mesmo item e mantém tombstones para que exclusões sejam propagadas entre dispositivos. Os módulos ocultam tombstones da interface.
 - Registros legados sem ID utilizam campos de criação existentes ou uma identidade determinística baseada no conteúdo. Itens legados sem identidade estável ainda exigem atenção especial.
 - A melhoria foi validada pelo pipeline de sintaxe JavaScript; ainda falta teste funcional de edição simultânea e exclusão em dois dispositivos para confirmar o comportamento real sob concorrência.
+
+
+### Correção de acesso aos módulos Premium
+- A auditoria de navegação encontrou um desvio: alguns módulos são identificados com prefixos `pea-` e `pev-`, enquanto a lista de bloqueio usava somente os nomes-base.
+- Corrigi a normalização dos IDs para aplicar a mesma regra Premium aos módulos avançados e de evolução, incluindo Diário de Aula, Analytics, Preparação Física, Mapa Técnico, Biblioteca, Desafios, Competitor Mode, Hall e os demais módulos avançados.
+- O IA Sensei gratuito agora consulta somente registros Free quando a assinatura Premium não está ativa.
+- O modo offline também é bloqueado após uma conta ter sido vinculada ao aparelho, inclusive depois de recarregar a página sem sessão, para impedir que outra pessoa acesse os dados locais da conta anterior.
+- A validação funcional da navegação com contas Free e Premium continua pendente.
