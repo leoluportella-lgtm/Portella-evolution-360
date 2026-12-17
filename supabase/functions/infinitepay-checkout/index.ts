@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         order_nsu: orderNsu,
         redirect_url: "https://leoluportella-lgtm.github.io/Portella-evolution-360/",
-        webhook_url: webhookUrl,
+        webhook: { url: webhookUrl, events: ["paid", "refunded"] },
         items: [{ quantity: 1, price: plan.amount_cents, description: `PORTELLA EVOLUTION 360 — ${plan.display_name}` }],
         options: {
           single_payment: true,
