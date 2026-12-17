@@ -56,8 +56,11 @@ async function recordPendingConsent(session){
  const pending=parse(localStorage.getItem('pe360_pending_consent')||'null');
  if(!pending||String(pending.email||'').toLowerCase()!==String(session?.user?.email||'').toLowerCase())return true;
  const rows=['terms','privacy','age_confirmation'].map(document_type=>({user_id:session.user.id,document_type,document_version:document_type==='terms'?'2026-12-17-v1':document_type==='privacy'?'2026-12-17-v1':'18plus-2026-12-17'}));
- const {error}=await client.from('pe360_user_consents').upsert(rows,{onConflict:'user_id,document_type,document_version'});
- if(error){console.warn('Registro de aceite pendente:',error);msg('Conta conectada. Não foi possível registrar o aceite agora; mantenha sua conexão e tente novamente.');return false}
+ const {data:existing,error:readError}=await client.from('pe360_user_consents').select('document_type,document_version').eq('user_id',session.user.id);
+ if(readError){console.warn('Leitura de aceite pendente:',readError);msg('Conta conectada. Não foi possível validar os aceites agora; tente novamente.');return false}
+ const accepted=new Set((existing||[]).map(x=>x.document_type+':'+x.document_version));
+ const missing=rows.filter(x=>!accepted.has(x.document_type+':'+x.document_version));
+ if(missing.length){const {error}=await client.from('pe360_user_consents').insert(missing);if(error&&error.code!=='23505'){console.warn('Registro de aceite pendente:',error);msg('Conta conectada. Não foi possível registrar o aceite agora; mantenha sua conexão e tente novamente.');return false}}
  localStorage.removeItem('pe360_pending_consent');return true;
 }
 async function ensureConsent(session){
