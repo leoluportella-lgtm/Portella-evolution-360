@@ -2,7 +2,7 @@
    Gráficos conectados aos registros reais dos módulos do aplicativo. */
 (()=>{'use strict';
 const $=s=>document.querySelector(s);
-const get=k=>{try{return JSON.parse(localStorage.getItem('pe360_'+k)||'[]')}catch{return []}};
+const get=k=>{try{const v=JSON.parse(localStorage.getItem('pe360_'+k)||'[]');return Array.isArray(v)?v.filter(x=>!x?.__pe360_deleted):v}catch{return []}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const page=$('#page-pea-analytics');if(!page)return;
 const old=$('#pea-analytics-graphs');if(old)old.remove();
