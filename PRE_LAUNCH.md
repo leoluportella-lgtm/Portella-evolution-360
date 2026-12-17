@@ -52,7 +52,7 @@ No painel Supabase, confirmar Site URL e Redirect URLs com o endereço publicado
 - Duas contas distintas e dois dispositivos: isolamento de dados, sincronização, exclusões e Social.
 - Exportação JSON e exclusão de uma conta descartável.
 - Foto de perfil, upload e remoção no bucket privado quando essa integração for concluída.
-- Checkout: criação do link, pagamento confirmado, ativação, expiração, estorno e revogação.
+- Checkout: criação do link, pagamento confirmado, ativação, expiração, estorno e revogação. Não executar pagamento real sem autorização explícita do titular.
 - Conferir no painel InfinitePay o recebimento e os estornos.
 
 A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagamento real (mínimo informado pela documentação: R$ 1,00). Não faça esse teste sem autorização explícita do titular.
@@ -66,7 +66,7 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 - A barreira Premium continua principalmente na interface. É necessário implementar e testar autorização no servidor para qualquer operação ou dado Premium antes de vender acesso como protegido.
 - As funções de checkout e exclusão de conta foram redeployadas com a correção de extração do token Bearer. Ainda precisam de teste funcional com conta descartável autenticada.
 
-## Bloqueadores atuais
+## Estado de apresentação comercial\n- A página pública `vendas.html` apresenta o preço de lançamento aprovado e informa que as vendas estão fechadas.\n- A central `comercial.js` apresenta os preços aprovados e mantém o botão de contratação desativado.\n- O catálogo `athlete_premium` está em 1990 centavos, 30 dias e `active = false`; a função de checkout consulta somente planos ativos.\n- Não foram gerados links de pagamento nem iniciadas cobranças.\n\n## Bloqueadores atuais
 - API Key InfinitePay ainda precisa ser cadastrada como segredo no Supabase.
 - Identificação legal e canal de atendimento ainda não informados.
 - Testes ponta a ponta com usuários reais ainda não executados.
@@ -76,4 +76,4 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 - O Social é parcial; comunidades privadas, bloqueios, grupos e moderação administrativa ainda não estão concluídos.
 - Fotos de perfil e mídia ainda precisam de fluxo completo de upload/remoção em armazenamento privado.
 
-**Não abrir vendas até que todos os bloqueadores acima estejam resolvidos e os testes concluídos.**
+**Não abrir vendas até que todos os bloqueadores acima estejam resolvidos, os testes concluídos e o titular autorize expressamente a ativação comercial.**
