@@ -25,6 +25,12 @@ Plataforma web responsiva para apoiar a jornada de praticantes de Jiu-Jitsu.
 - Social do Tatame 360: mural multiusuário, reações, denúncias, encontros e mensagens privadas por identificador de conta; comunidades e perfis de parceiros permanecem locais.
 - Diário de Aula integrado: posições registradas na aula podem alimentar o Tatame Memory e o Mapa Técnico, evitando redigitação.
 
+## Página pública e documentos comerciais
+
+- Página pública de apresentação: `vendas.html`.
+- Documentos-base: `termos.html` e `privacidade.html`.
+- Os documentos ainda exigem identificação do responsável, canal de atendimento, prazos de retenção e revisão jurídica. A página pública informa que o checkout permanece bloqueado até a configuração de preço e duração.
+
 ## Como executar
 
 Abra o endereço publicado do projeto em um navegador moderno. Para testar localmente, sirva esta pasta por um servidor HTTP (não abra apenas o arquivo por `file://`), pois o service worker exige HTTP/HTTPS.
