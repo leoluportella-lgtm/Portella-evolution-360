@@ -202,3 +202,9 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 - O frontend agora exige `plan_code` conhecido (`premium` ou `academy`), status ativo, início preenchido e já ocorrido, e expiração preenchida e futura.
 - Essa regra coincide com as políticas RLS da tabela Premium; planos sem início/expiração não são tratados como acesso pago válido.
 - O webhook mapeia o plano de catálogo `athlete_premium` para entitlement `premium`, conforme a regra RLS aplicada. O plano Academia continua inativo.
+
+
+### Portabilidade de dados Premium após expiração
+- A leitura e exclusão de registros Premium próprios agora continuam disponíveis mesmo após o fim da assinatura; criação e atualização continuam exigindo Premium ativo.
+- O sincronizador consulta os registros Premium próprios para manter a cópia local e a exportação JSON inclui a tabela `pe360_premium_records`.
+- A exclusão de uma chave Premium local, quando a assinatura expirou, remove o registro remoto usando a permissão de DELETE do próprio usuário; isso não libera acesso aos módulos Premium.
