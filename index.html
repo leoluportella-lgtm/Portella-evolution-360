@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101d35"><meta name="description" content="PORTELLA EVOLUTION 360 — sua jornada no Jiu-Jitsu, organizada em um só lugar.">
+<meta name="theme-color" content="#101d35"><link rel="manifest" href="./manifest.webmanifest"><meta name="description" content="PORTELLA EVOLUTION 360 — sua jornada no Jiu-Jitsu, organizada em um só lugar.">
 <title>PORTELLA EVOLUTION 360</title>
 <style>
 :root{--navy:#101d35;--navy2:#1a2c4b;--gold:#c8a45a;--paper:#f5f6f8;--ink:#172238;--muted:#718096;--line:#e3e7ee;--white:#fff}
@@ -53,4 +53,5 @@ form('#form-tecnica','tecnicas',d=>({...d,criado:new Date().toISOString()}));
 form('#form-agenda','agenda',d=>({...d,criado:new Date().toISOString()}));
 const today=new Date().toISOString().slice(0,10);document.querySelectorAll('input[type=date]').forEach(x=>x.value=today);
 refresh();
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA indisponível:', err)));
 </script></body></html>
