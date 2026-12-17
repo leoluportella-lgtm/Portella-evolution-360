@@ -35,23 +35,33 @@ Depois que o site estiver hospedado em HTTPS, abra-o no Chrome, use o menu ⋮ e
 
 ## Estado técnico e limites importantes
 
-Esta entrega continua sendo uma aplicação estática/PWA com armazenamento local no navegador. Os módulos novos foram conectados à navegação e salvam registros no dispositivo atual.
+Esta versão é uma aplicação web/PWA estática com Supabase Auth, persistência local e sincronização de registros autenticados em `user_records`. O código de autenticação e sincronização está implementado, mas a confiabilidade entre dispositivos ainda depende de testes funcionais com duas sessões reais.
 
-Ainda não estão concluídos:
-1. Autenticação real, contas individuais e recuperação de senha.
-2. Banco de dados remoto, sincronização segura entre dispositivos e backup automático em nuvem.
-3. Social multiusuário real, mensagens entregues, grupos compartilhados e moderação central.
-4. Conta autenticada de professor, validação remota de graduações e avaliação oficial.
-5. IA Sensei conversacional conectada a um modelo e com acesso seguro aos dados do aluno.
-6. Notificações push e lembretes fora do aplicativo.
-7. Pagamentos, assinaturas FREE/PRO e gestão de permissões comerciais.
-8. Armazenamento remoto de fotos, vídeos e certificados.
+### Implementado no código, pendente de validação funcional
+- Cadastro e login por e-mail/senha com Supabase Auth.
+- Sincronização dos registros `pe360_*` por usuário, protegida por RLS.
+- Tratamento de exclusões sincronizadas por marcadores de exclusão e proteção para não sair da conta quando a sincronização falha.
+- Checkout avulso InfinitePay com confirmação server-side do pagamento via `payment_check`.
 
-Esses recursos dependem de infraestrutura de servidor, autenticação, banco de dados e serviços externos. Não são simulados como se já funcionassem. Os dados locais podem ser apagados se o usuário limpar os dados do navegador; exportação/backup local deve ser feita antes de trocar de aparelho.
+### Ainda não disponível como serviço comercial completo
+1. Recuperação de senha e fluxo completo de gestão de conta.
+2. Testes reais de sincronização, conflitos, exclusões e restauração em dois ou mais dispositivos.
+3. Assinatura recorrente automática, gestão de renovação e cobrança de inadimplência.
+4. Liberação automática dos recursos Premium após pagamento confirmado.
+5. Planos comerciais configurados: os valores do catálogo permanecem sem preço e o checkout não deve criar cobranças até a decisão comercial.
+6. Social multiusuário, mensagens entregues, grupos compartilhados e moderação central.
+7. Conta autenticada de professor, vínculo de alunos e validação remota de graduações.
+8. IA Sensei conversacional conectada a um modelo; a versão atual é determinística e local.
+9. Notificações push e lembretes fora do aplicativo.
+10. Armazenamento remoto privado de fotos, vídeos e certificados; fotografias ainda podem ficar no armazenamento local do navegador.
+
+Não anunciar recursos como assinatura recorrente, comunidade online, IA conversacional ou liberação Premium automática antes da implementação e dos testes correspondentes.
+
+Os dados locais podem ser apagados se o usuário limpar os dados do navegador. Faça backup antes de trocar de aparelho. A sincronização em nuvem reduz esse risco, mas não substitui uma rotina validada de backup e restauração.
 
 ## Privacidade e segurança
 
-Os dados desta versão são armazenados no navegador e neste dispositivo. Não use esta versão local para guardar informações sensíveis. O lançamento comercial deverá implementar LGPD, permissões por perfil, consentimento para menores, controle de compartilhamento e armazenamento seguro.
+Os registros em nuvem são separados por usuário por meio de políticas RLS. Dados pessoais, fotografias, informações de saúde e dados de menores exigem consentimento, minimização, retenção controlada, exportação e exclusão conforme a LGPD. Não use a versão atual para armazenar informações sensíveis de terceiros nem para administrar dados de crianças sem os controles legais e técnicos adequados.
 
 ## Identidade visual
 
