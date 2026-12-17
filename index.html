@@ -31,7 +31,7 @@
 </div></main></div>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const load=(k)=>{try{return JSON.parse(localStorage.getItem('pe360_'+k)||'[]')}catch{return []}};
+const load=(k)=>{try{const v=JSON.parse(localStorage.getItem('pe360_'+k)||'[]');return Array.isArray(v)?v.filter(x=>!x?.__pe360_deleted):v}catch{return []}};
 const save=(k,v)=>localStorage.setItem('pe360_'+k,JSON.stringify(v));
 function escapeHTML(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function page(p){$$('[id^="page-"]').forEach(x=>x.classList.toggle('hidden',x.id!=='page-'+p));$$('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));window.scrollTo({top:0,behavior:'smooth'});if(p==='inicio')refresh()}
