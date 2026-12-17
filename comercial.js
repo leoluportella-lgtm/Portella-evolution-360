@@ -7,14 +7,14 @@ const btn=document.createElement('button');btn.dataset.page='comercial';btn.inne
 const page=document.createElement('section');page.id='page-comercial';page.className='hidden';
 page.innerHTML=`
 <div class="eyebrow">PORTELLA EVOLUTION 360 · NEGÓCIO</div>
-<div class="section-head"><h3>PLANOS, ASSINATURAS E INTEGRAÇÕES</h3><span class="tag">Central comercial</span></div>
+<div class="section-head"><h3>PLANOS, ASSINATURAS E INTEGRAÇÕES</h3><span class="tag">Central comercial</span></div><div class="panel"><h3>Meu acesso</h3><p id="pe360-plan-status" class="muted">Consultando seu plano…</p></div>
 <div class="panel">
  <h3>Estrutura de planos</h3>
  <p class="muted">Modelo inicial para organizar a oferta. Valores e limites ainda precisam ser aprovados antes de publicar ou cobrar.</p>
  <div class="pe-sales-grid">
   <article class="pe-sales-card"><span class="pe-sales-kicker">ENTRADA</span><h3>Aluno Free</h3><div class="pe-sales-price">Gratuito</div><p>Perfil do atleta, registro básico de treinos e acesso inicial à jornada.</p><ul><li>Cadastro e perfil</li><li>Registros essenciais</li><li>Conhecer a plataforma</li></ul><span class="tag">Aquisição de usuários</span></article>
-  <article class="pe-sales-card pe-sales-featured"><span class="pe-sales-kicker">INDIVIDUAL</span><h3>Atleta Premium</h3><div class="pe-sales-price">Preço a definir</div><p>Experiência completa para acompanhar a evolução individual.</p><ul><li>Tatame Memory 360</li><li>Gráficos e relatórios evolutivos</li><li>Diário, metas e histórico</li><li>Recursos avançados liberados</li></ul><span class="tag">Checkout avulso · recorrência não disponível pela API</span></article>
-  <article class="pe-sales-card"><span class="pe-sales-kicker">PROFISSIONAL</span><h3>Academia / Professor</h3><div class="pe-sales-price">Preço a definir</div><p>Ferramentas para professores e academias acompanharem suas equipes.</p><ul><li>Painel do professor</li><li>Gestão de alunos e turmas</li><li>Acompanhamento de frequência</li><li>Relatórios da equipe</li></ul><span class="tag">Planos por tamanho da equipe</span></article>
+  <article class="pe-sales-card pe-sales-featured"><span class="pe-sales-kicker">INDIVIDUAL</span><h3>Atleta Premium</h3><div class="pe-sales-price">Preço a definir</div><p>Experiência completa para acompanhar a evolução individual.</p><ul><li>Tatame Memory 360</li><li>Gráficos e relatórios evolutivos</li><li>Diário, metas e histórico</li><li>Recursos avançados liberados</li></ul><span class="tag">Pagamento avulso · acesso por período configurado</span><button class="primary" type="button" data-checkout="athlete_premium">Assinar Atleta Premium</button></article>
+  <article class="pe-sales-card"><span class="pe-sales-kicker">PROFISSIONAL</span><h3>Academia / Professor</h3><div class="pe-sales-price">Preço a definir</div><p>Ferramentas para professores e academias acompanharem suas equipes.</p><ul><li>Painel do professor</li><li>Gestão de alunos e turmas</li><li>Acompanhamento de frequência</li><li>Relatórios da equipe</li></ul><span class="tag">Planos por tamanho da equipe</span><button class="primary" type="button" data-checkout="academy_professor">Contratar plano Academia</button></article>
  </div>
 </div>
 <div class="pe-sales-grid pe-sales-lower">
@@ -23,10 +23,10 @@ page.innerHTML=`
 </div>
 <div class="panel"><h3>Checklist para começar a vender</h3><div class="pe-sales-checks">
 <label><input type="checkbox" disabled> Definir preços, periodicidade e limites de cada plano</label>
-<label><input type="checkbox" disabled> Separar recursos Free, Premium e Academia no aplicativo</label>
+<label><input type="checkbox" disabled> Aplicar bloqueios de recursos Premium e Academia no aplicativo</label>
 <label><input type="checkbox" disabled> Criar página pública de apresentação e checkout</label>
 <label><input type="checkbox" disabled> Configurar preços, testar checkout e validar confirmação de pagamento</label>
-<label><input type="checkbox" disabled> Liberar e suspender acessos automaticamente conforme assinatura</label>
+<label><input type="checkbox" disabled> Testar liberação e expiração automática dos acessos pagos</label>
 <label><input type="checkbox" disabled> Publicar termos de uso, privacidade e política de cancelamento</label>
 <label><input type="checkbox" disabled> Testar compra, renovação, falha de pagamento e reembolso</label>
 </div></div>`;
@@ -48,5 +48,8 @@ const style=document.createElement('style');style.textContent=`
 .pe-sales-checks input{margin-right:8px;accent-color:var(--gold)}
 @media(max-width:800px){.pe-sales-grid{grid-template-columns:1fr}.pe-sales-lower{grid-template-columns:1fr}.pe-sales-card ul{min-height:0}.pe-sales-checks{grid-template-columns:1fr}}
 `;document.head.appendChild(style);
+function renderPlanStatus(){const el=document.querySelector('#pe360-plan-status'),a=window.PE360_ACCESS;if(!el)return;if(!a){el.textContent='Entre na sua conta para consultar o plano.';return}const label=a.plan_code==='premium'?'Atleta Premium':a.plan_code==='academy'?'Academia / Professor':'Aluno Free';el.textContent=label+(a.expires_at?' · válido até '+new Date(a.expires_at).toLocaleDateString('pt-BR'):'')+(a.status==='active'?' · acesso ativo':' · sem plano pago ativo');}
+window.addEventListener('pe360-access-updated',renderPlanStatus);renderPlanStatus();
+page.addEventListener('click',async e=>{const b=e.target.closest('[data-checkout]');if(!b)return;const client=window.PE360_CLOUD;if(!client){alert('Serviço de conta indisponível.');return}b.disabled=true;b.textContent='Preparando pagamento…';try{const {data,error}=await client.functions.invoke('infinitepay-checkout',{body:{plan_code:b.dataset.checkout}});if(error){let message=error.message||'Não foi possível iniciar o pagamento.';try{const detail=await error.context.json();message=detail.error||message}catch{}throw new Error(message)}if(!data?.checkout_url)throw new Error('A plataforma não retornou um link de pagamento.');location.href=data.checkout_url}catch(err){alert(err.message);b.disabled=false;b.textContent=b.dataset.checkout==='athlete_premium'?'Assinar Atleta Premium':'Contratar plano Academia'}});
 btn.addEventListener('click',()=>{document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.toggle('hidden',x!==page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x===btn));window.scrollTo({top:0,behavior:'smooth'})});
 })();
