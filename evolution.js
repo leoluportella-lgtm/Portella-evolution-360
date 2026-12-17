@@ -1,7 +1,7 @@
 /* PORTELLA EVOLUTION 360 — módulos complementares da proposta original */
 (()=>{'use strict';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const get=k=>{try{const v=JSON.parse(localStorage.getItem('pe360_'+k)||'[]');return Array.isArray(v)?v.filter(x=>!x?.__pe360_deleted):v}catch{return []}},put=(k,v)=>localStorage.setItem('pe360_'+k,JSON.stringify(v)),today=()=>new Date().toISOString().slice(0,10);
+const get=k=>{try{const v=JSON.parse(localStorage.getItem('pe360_'+k)||'[]');return Array.isArray(v)?v.filter(x=>!x?.__pe360_deleted):v}catch{return []}},put=(k,v)=>localStorage.setItem('pe360_'+k,JSON.stringify(v)),today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const nav=$('.nav'),content=$('.content');if(!nav||!content)return;
 const defs=[
 ['mapa','◈','Mapa de Evolução Técnica'],['fisico','✦','Preparação Física 360'],['recuperacao','♡','Saúde e Recuperação'],['mentalidade','◎','Mentalidade de Campeão'],['sensei','✧','IA Sensei'],['biblioteca','▤','Biblioteca de Conhecimento'],['jornada','⌁','Meu Caminho até a Faixa-Preta'],['desafios','⚑','Desafios 360'],['competitor','🏆','Competitor Mode'],['professor','♙','Meu Professor'],['hall','🏅','Hall of Champions 360']];
