@@ -9,6 +9,8 @@ Este guia separa o que já está implementado do que precisa ser aprovado pelo t
 - Tabelas de pedidos, catálogo de planos, permissões e registros de aceite com RLS.
 - Checkout InfinitePay no servidor, validação de pagamento via `payment_check`, ativação de acesso por prazo, tratamento de estorno/cancelamento e bloqueio visual dos módulos Premium.
 - Links de checkout configurados para pagamento único e expiração em 24 horas, desde que a API Key esteja configurada.
+- Correção aplicada nas funções `infinitepay-checkout` e `delete-account`: normalização do cabeçalho Bearer para que a validação do token funcione corretamente. As funções foram redeployadas e estão ativas.
+- Cinco índices de chave estrangeira adicionados para reduzir custo de consultas em tabelas de academia, pedidos, eventos, reações e denúncias.
 
 ## Configurações obrigatórias do titular
 
@@ -33,11 +35,11 @@ Depois da aprovação do titular, configurar somente o plano `athlete_premium` c
 
 ### 3. Completar dados comerciais e legais
 Preencher nos documentos `termos.html` e `privacidade.html`:
-- identificação do responsável pelo serviço;
-- CPF/CNPJ ou dados empresariais aplicáveis;
-- endereço físico e canal eletrônico de atendimento;
+- identificação do responsável pelo serviço (nome civil ou razão social);
+- CPF/CNPJ, conforme a forma de operação;
+- endereço para notificações e canal eletrônico de atendimento;
 - canal para solicitações de privacidade;
-- política de cancelamento, arrependimento, reembolso e prazo de suporte.
+- política objetiva de cancelamento, arrependimento, reembolso e prazo de suporte.
 
 Revisar os documentos com profissional habilitado antes de vender. A InfinitePay informa que o comprovante da venda online exibe identificação do vendedor e dados de contato.
 
@@ -53,14 +55,23 @@ No painel Supabase, confirmar Site URL e Redirect URLs com o endereço publicado
 
 A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagamento real (mínimo informado pela documentação: R$ 1,00). Não faça esse teste sem autorização explícita do titular.
 
+## Auditoria técnica — 17/12/2026
+- Supabase: projeto ativo e saudável; verificações de segurança, desempenho e saúde concluídas.
+- Nenhum achado crítico de segurança foi retornado pelo diagnóstico. Permanecem avisos de otimização de políticas RLS (18 ocorrências), uma política permissiva redundante/concorrente no SELECT de eventos sociais e recomendações de índices não cobertas que foram tratadas nesta revisão. Reexecutar o diagnóstico após as mudanças para confirmar o estado final.
+- O aviso sobre múltiplas políticas de SELECT em eventos sociais requer decisão funcional: manter leitura pública para usuários autenticados ou restringir eventos aos organizadores. Não alterar sem validar a experiência desejada.
+- A barreira Premium continua principalmente na interface. É necessário implementar e testar autorização no servidor para qualquer operação ou dado Premium antes de vender acesso como protegido.
+- Os índices de chaves estrangeiras foram criados; confirmar no próximo diagnóstico se o linter deixou de apontá-los.
+- As funções de checkout e exclusão de conta foram redeployadas com a correção de extração do token Bearer. Ainda precisam de teste funcional com conta descartável autenticada.
+
 ## Bloqueadores atuais
 - Preço e duração do Atleta Premium ainda não aprovados/configurados.
 - API Key InfinitePay ainda precisa ser cadastrada como segredo no Supabase.
 - Identificação legal e canal de atendimento ainda não informados.
 - Testes ponta a ponta com usuários reais ainda não executados.
-- A barreira Premium atual é aplicada na interface do app; não equivale a autorização server-side de todos os dados/recursos.
+- Autorização server-side do Premium ainda não concluída.
 - A sincronização genérica de listas ainda precisa de resolução de conflitos e validação com dois dispositivos.
 - IA Sensei ainda é local/determinística; não anunciar como IA conversacional.
-- O Social é parcial; comunidades, bloqueios, grupos e moderação administrativa ainda não estão concluídos.
+- O Social é parcial; comunidades privadas, bloqueios, grupos e moderação administrativa ainda não estão concluídos.
+- Fotos de perfil e mídia ainda precisam de fluxo completo de upload/remoção em armazenamento privado.
 
 **Não abrir vendas até que todos os bloqueadores acima estejam resolvidos e os testes concluídos.**
