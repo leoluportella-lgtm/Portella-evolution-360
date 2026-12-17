@@ -40,7 +40,7 @@ Esta branch de integração prepara a aplicação estática/PWA para autenticaç
 Ainda não estão concluídos:
 1. Testes ponta a ponta de cadastro, confirmação de e-mail, login e recuperação.
 2. Validação com duas contas reais e dois dispositivos para confirmar isolamento e sincronização.
-3. Migração de fotos para Storage privado e integração de anexos.
+3. Testar upload, download e remoção da foto de perfil no Storage privado (implementação nesta branch).
 4. Social multiusuário real, mensagens entregues, grupos compartilhados e moderação central.
 5. Conta autenticada de professor, validação remota de graduações e avaliação oficial.
 6. IA Sensei conversacional conectada a um modelo e com acesso seguro aos dados do aluno.
@@ -52,7 +52,7 @@ Esses recursos dependem de infraestrutura de servidor, autenticação, banco de 
 
 ## Privacidade e segurança
 
-Os dados desta versão são armazenados no navegador e neste dispositivo. Não use esta versão local para guardar informações sensíveis. O lançamento comercial deverá implementar LGPD, permissões por perfil, consentimento para menores, controle de compartilhamento e armazenamento seguro.
+Na versão atualmente publicada em `main`, os dados permanecem no navegador e neste dispositivo. A integração Supabase desta branch está em validação e ainda não deve ser tratada como produção. O lançamento comercial deverá implementar LGPD, permissões por perfil, consentimento para menores, controle de compartilhamento e armazenamento seguro.
 
 ## Identidade visual
 
