@@ -74,11 +74,11 @@ async function ensureConsent(session){
 }
 async function refreshAccess(){
  if(!activeUser){window.PE360_ACCESS={plan_code:'free',status:'inactive',expires_at:null,hasPremium:false,has:(plan)=>plan==='free'};window.dispatchEvent(new Event('pe360-access-updated'));return}
- const {data,error}=await client.from('pe360_entitlements').select('plan_code,status,expires_at').eq('user_id',activeUser.id).maybeSingle();
+ const {data,error}=await client.from('pe360_entitlements').select('plan_code,status,starts_at,expires_at').eq('user_id',activeUser.id).maybeSingle();
  if(error){console.warn('Não foi possível consultar o plano:',error);return}
- const valid=!!data&&data.status==='active'&&(!data.expires_at||Date.parse(data.expires_at)>Date.now());
+ const now=Date.now(),valid=!!data&&data.status==='active'&&['premium','academy'].includes(data.plan_code)&&!!data.starts_at&&Date.parse(data.starts_at)<=now&&!!data.expires_at&&Date.parse(data.expires_at)>now;
  const plan=valid?data.plan_code:'free';
- window.PE360_ACCESS={plan_code:plan,status:valid?'active':'inactive',expires_at:data?.expires_at||null,hasPremium:valid&&plan!=='free',has:(wanted)=>wanted==='free'||(valid&&(plan===wanted||(plan==='academy'&&wanted==='premium')))};
+ window.PE360_ACCESS={plan_code:plan,status:valid?'active':'inactive',expires_at:data?.expires_at||null,hasPremium:valid,has:(wanted)=>wanted==='free'||(valid&&(plan===wanted||(plan==='academy'&&wanted==='premium')))};
  window.dispatchEvent(new Event('pe360-access-updated'));
 }
 async function syncAll(){
