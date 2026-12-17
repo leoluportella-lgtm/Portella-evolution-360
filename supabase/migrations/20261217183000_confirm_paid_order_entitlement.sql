@@ -37,9 +37,9 @@ begin
  end if;
  v_plan:=case v_order.plan_code when 'athlete_premium' then 'premium' when 'academy_professor' then 'academy' end;
  if v_current.user_id is not null and v_current.plan_code=v_plan and v_current.status='active' and v_current.expires_at is not null and v_current.expires_at>v_now then
-  v_start:=v_current.expires_at;
- else v_start:=v_now; end if;
- v_expiry:=v_start+interval '30 days';
+  v_start:=coalesce(v_current.starts_at,v_now);
+  v_expiry:=v_current.expires_at+interval '30 days';
+ else v_start:=v_now; v_expiry:=v_now+interval '30 days'; end if;
  insert into public.pe360_entitlements(user_id,plan_code,status,starts_at,expires_at,source_order_id,updated_at)
  values(v_order.owner_id,v_plan,'active',v_start,v_expiry,v_order.id,v_now)
  on conflict(user_id) do update set plan_code=excluded.plan_code,status='active',starts_at=excluded.starts_at,expires_at=excluded.expires_at,source_order_id=excluded.source_order_id,updated_at=excluded.updated_at;
