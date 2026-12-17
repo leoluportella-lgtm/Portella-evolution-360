@@ -26,6 +26,7 @@ Depois de abrir a versão mais recente no Android:
 - Entrar com a mesma conta já utilizada no projeto.
 - Exportar um backup JSON e confirmar que o arquivo foi baixado.
 - Em uma conta/dispositivo de teste, restaurar o backup da mesma conta e conferir registros e fotos.
+- Criar duas contas descartáveis: com plano Academia de teste, enviar convite para a segunda conta, aceitar e depois revogar o vínculo; confirmar que a conta sem plano não consegue convidar.
 - Registrar um treino e uma técnica; confirmar que aparecem em outro dispositivo com a mesma conta.
 - Alterar e excluir um registro; confirmar que a mudança e a exclusão sincronizam.
 - Enviar foto do atleta e foto do professor; verificar se aparecem após sair e entrar novamente.
