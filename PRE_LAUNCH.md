@@ -173,3 +173,8 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 - O IA Sensei gratuito agora consulta somente registros Free quando a assinatura Premium não está ativa.
 - O modo offline também é bloqueado após uma conta ter sido vinculada ao aparelho, inclusive depois de recarregar a página sem sessão, para impedir que outra pessoa acesse os dados locais da conta anterior.
 - A validação funcional da navegação com contas Free e Premium continua pendente.
+
+
+### Financeiro 360 protegido
+- A auditoria confirmou que o módulo Financeiro 360 usa a família de chaves `pe360_f360_*`. Essas chaves agora são classificadas como Premium no sincronizador e bloqueadas na tabela genérica por RLS; o sincronizador as direciona à tabela protegida `pe360_premium_records`.
+- O acesso ao painel Financeiro 360 permanece submetido ao bloqueio Premium da navegação. A validação com conta Free e Premium ainda é necessária.
