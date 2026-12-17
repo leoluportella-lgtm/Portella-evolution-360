@@ -27,26 +27,55 @@ const top=$('.top');if(top){const acct=document.createElement('div');acct.id='pe
 const status=(s)=>{const el=$('#pe360-cloud-status');if(el)el.innerHTML='<i></i>'+s};
 const msg=s=>{$('#pe360-auth-message').textContent=s};
 const nativeSet=Storage.prototype.setItem;let activeUser=null,syncing=false,debounce={},offline=false;
-function localKeys(){return Object.keys(localStorage).filter(k=>k.startsWith('pe360_'))}
+function localKeys(){return Object.keys(localStorage).filter(k=>k.startsWith('pe360_')&&!k.startsWith('pe360_sync_deleted_'))}
+function deletedMarker(key){return 'pe360_sync_deleted_'+encodeURIComponent(key)}
+async function pushDeleted(marker){const raw=localStorage.getItem(marker);if(!raw||!activeUser)return;const item=parse(raw);const {error}=await client.from('user_records').upsert({owner_id:activeUser.id,namespace:'app',record_key:item.key,payload:{__pe360_deleted:true,deleted_at:item.deleted_at}},{onConflict:'owner_id,namespace,record_key'});if(error)throw error;nativeRemove.call(localStorage,marker)}
 function parse(v){try{return JSON.parse(v)}catch{return v}}
 function merge(a,b){if(Array.isArray(a)&&Array.isArray(b)){const m=new Map();[...a,...b].forEach(x=>m.set(JSON.stringify(x),x));return [...m.values()]}return b===undefined?a:b}
 async function pushKey(key){if(!activeUser||syncing)return;const raw=localStorage.getItem(key);if(raw===null)return;const {error}=await client.from('user_records').upsert({owner_id:activeUser.id,namespace:'app',record_key:key,payload:{value:parse(raw)}},{onConflict:'owner_id,namespace,record_key'});if(error)throw error}
 async function syncAll(){
- if(!activeUser||syncing)return;syncing=true;status('Sincronizando…');
+ if(!activeUser||syncing)return false;syncing=true;status('Sincronizando…');
  try{
-  const {data,error}=await client.from('user_records').select('record_key,payload').eq('namespace','app');
+  const {data,error}=await client.from('user_records').select('record_key,payload,updated_at').eq('namespace','app');
   if(error)throw error;
-  const remote=new Map((data||[]).map(x=>[x.record_key,x.payload?.value]));
+  const remote=new Map((data||[]).map(x=>[x.record_key,x]));
+  for(const marker of Object.keys(localStorage).filter(k=>k.startsWith('pe360_sync_deleted_'))){
+   const item=parse(localStorage.getItem(marker)||'null');if(!item?.key)continue;
+   const row=remote.get(item.key),remoteDeleted=row?.payload?.__pe360_deleted===true;
+   const remoteStamp=row?.payload?.deleted_at||row?.updated_at||'';
+   if(!row||(!remoteDeleted&&item.deleted_at>remoteStamp)||remoteDeleted&&item.deleted_at>remoteStamp){
+    const {error:e}=await client.from('user_records').upsert({owner_id:activeUser.id,namespace:'app',record_key:item.key,payload:{__pe360_deleted:true,deleted_at:item.deleted_at}},{onConflict:'owner_id,namespace,record_key'});
+    if(e)throw e;
+    remote.set(item.key,{payload:{__pe360_deleted:true,deleted_at:item.deleted_at},updated_at:item.deleted_at});
+   }
+   nativeRemove.call(localStorage,marker);
+  }
   let needsReload=false;
-  for(const [key,value] of remote){const raw=localStorage.getItem(key);if(raw===null){nativeSet.call(localStorage,key,JSON.stringify(value));needsReload=true;continue}const local=parse(raw);const combined=merge(local,value);if(JSON.stringify(combined)!==JSON.stringify(local)){nativeSet.call(localStorage,key,JSON.stringify(combined));needsReload=true}}
-  for(const key of localKeys()){const value=parse(localStorage.getItem(key));const cloud=remote.get(key);if(cloud===undefined||JSON.stringify(merge(value,cloud))!==JSON.stringify(cloud)){const {error:e}=await client.from('user_records').upsert({owner_id:activeUser.id,namespace:'app',record_key:key,payload:{value}},{onConflict:'owner_id,namespace,record_key'});if(e)throw e}}
+  for(const [key,row] of remote){
+   if(row.payload?.__pe360_deleted===true){nativeRemove.call(localStorage,key);nativeRemove.call(localStorage,deletedMarker(key));continue}
+   const value=row.payload?.value,raw=localStorage.getItem(key);
+   if(raw===null){nativeSet.call(localStorage,key,JSON.stringify(value));needsReload=true;continue}
+   const local=parse(raw),combined=merge(local,value);
+   if(JSON.stringify(combined)!==JSON.stringify(local)){nativeSet.call(localStorage,key,JSON.stringify(combined));needsReload=true}
+  }
+  for(const key of localKeys()){
+   const value=parse(localStorage.getItem(key)),row=remote.get(key);
+   if(row?.payload?.__pe360_deleted===true)continue;
+   const cloud=row?.payload?.value;
+   if(cloud===undefined||JSON.stringify(merge(value,cloud))!==JSON.stringify(cloud)){
+    const {error:e}=await client.from('user_records').upsert({owner_id:activeUser.id,namespace:'app',record_key:key,payload:{value}},{onConflict:'owner_id,namespace,record_key'});
+    if(e)throw e;
+   }
+  }
   status('Nuvem sincronizada');
-  if(needsReload&&!sessionStorage.getItem('pe360_sync_reloaded')){sessionStorage.setItem('pe360_sync_reloaded','1');location.reload();return}
-  sessionStorage.removeItem('pe360_sync_reloaded');
- }catch(e){console.error('Falha na sincronização:',e);status('Falha na nuvem — dados locais preservados');msg('Não foi possível sincronizar: '+(e.message||'verifique sua conexão.'))}
+  if(needsReload&&!sessionStorage.getItem('pe360_sync_reloaded')){sessionStorage.setItem('pe360_sync_reloaded','1');location.reload();return true}
+  sessionStorage.removeItem('pe360_sync_reloaded');return true;
+ }catch(e){console.error('Falha na sincronização:',e);status('Falha na nuvem — dados locais preservados');msg('Não foi possível sincronizar: '+(e.message||'verifique sua conexão.'));return false}
  finally{syncing=false}
 }
-Storage.prototype.setItem=function(key,value){nativeSet.call(this,key,value);if(typeof key==='string'&&key.startsWith('pe360_')&&activeUser&&!syncing){clearTimeout(debounce[key]);debounce[key]=setTimeout(()=>pushKey(key).then(()=>status('Nuvem sincronizada')).catch(e=>{console.error(e);status('Aguardando conexão')}),500)}};
+Storage.prototype.setItem=function(key,value){nativeSet.call(this,key,value);if(this===localStorage&&typeof key==='string'&&key.startsWith('pe360_')&&!key.startsWith('pe360_sync_deleted_'))nativeRemove.call(localStorage,deletedMarker(key));if(typeof key==='string'&&key.startsWith('pe360_')&&activeUser&&!syncing){clearTimeout(debounce[key]);debounce[key]=setTimeout(()=>pushKey(key).then(()=>status('Nuvem sincronizada')).catch(e=>{console.error(e);status('Aguardando conexão')}),500)}};
+const nativeRemove=Storage.prototype.removeItem;
+Storage.prototype.removeItem=function(key){nativeRemove.call(this,key);if(this===localStorage&&typeof key==='string'&&key.startsWith('pe360_')&&!key.startsWith('pe360_sync_deleted_')){const marker=deletedMarker(key),item={key,deleted_at:new Date().toISOString()};nativeSet.call(localStorage,marker,JSON.stringify(item));if(activeUser&&!syncing){clearTimeout(debounce[marker]);debounce[marker]=setTimeout(()=>pushDeleted(marker).then(()=>status('Nuvem sincronizada')).catch(e=>{console.error(e);status('Aguardando conexão')}),500)}}};
 function showApp(){wall.style.display='none'}
 function showOnline(){offline=false;showApp();if(activeUser){status('Conectado: '+(activeUser.email||'conta'));if(signout)signout.style.display='inline-block'}}
 async function finishLogin(session){activeUser=session.user;status('Conectando…');await syncAll();if(wall.style.display!=='none')showOnline()}
@@ -57,6 +86,6 @@ async function boot(){try{const {data,error}=await client.auth.getSession();if(e
 client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){activeUser=null;wall.style.display='grid';if(signout)signout.style.display='none';status('Conta desconectada');for(const key of localKeys())localStorage.removeItem(key);sessionStorage.removeItem('pe360_sync_reloaded');location.reload()}});
 window.addEventListener('focus',()=>{if(activeUser)syncAll()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&activeUser)syncAll()});
-const signout=document.createElement('button');signout.className='secondary';signout.type='button';signout.textContent='Sair';signout.style.cssText='padding:5px 9px;font-size:11px;display:none';signout.addEventListener('click',async()=>{if(confirm('Deseja sair? Os registros já sincronizados continuarão na nuvem.')){try{await syncAll();await client.auth.signOut()}catch(e){alert('Não foi possível concluir a sincronização antes de sair: '+e.message)}}});if(top)top.appendChild(signout);
+const signout=document.createElement('button');signout.className='secondary';signout.type='button';signout.textContent='Sair';signout.style.cssText='padding:5px 9px;font-size:11px;display:none';signout.addEventListener('click',async()=>{if(confirm('Deseja sair? Os registros já sincronizados continuarão na nuvem.')){try{const synced=await syncAll();if(!synced){alert('Não foi possível sincronizar tudo. Você continua conectado e seus dados locais foram preservados.');return}await client.auth.signOut()}catch(e){alert('Não foi possível concluir a sincronização antes de sair: '+e.message)}}});if(top)top.appendChild(signout);
 boot();
 })();
