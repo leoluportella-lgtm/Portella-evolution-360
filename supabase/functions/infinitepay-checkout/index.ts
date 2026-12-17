@@ -41,6 +41,10 @@ Deno.serve(async (req) => {
     if (!["athlete_premium", "academy_professor"].includes(planCode)) {
       return json({ error: "Plano inválido." }, 400);
     }
+    const infinitePayKey = Deno.env.get("INFINITEPAY_API_KEY")?.trim();
+    if (!infinitePayKey || !infinitePayKey.startsWith("inchk_")) {
+      return json({ error: "A chave privada do Checkout Integrado não está configurada corretamente. Nenhuma cobrança foi criada." }, 503);
+    }
     const headers = adminHeaders(secret, isNewSecret);
     const planRes = await fetch(`${base}/rest/v1/pe360_plan_catalog?select=plan_code,display_name,amount_cents&plan_code=eq.${planCode}&active=eq.true&limit=1`, { headers });
     if (!planRes.ok) throw new Error("Não foi possível consultar o catálogo de planos.");
@@ -63,12 +67,16 @@ Deno.serve(async (req) => {
     const webhookUrl = `${base}/functions/v1/infinitepay-webhook`;
     const payRes = await fetch("https://api.checkout.infinitepay.io/links", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Api-Key": infinitePayKey },
       body: JSON.stringify({
-        handle: "portellareis",
         order_nsu: orderNsu,
+        redirect_url: "https://leoluportella-lgtm.github.io/Portella-evolution-360/",
         webhook_url: webhookUrl,
         items: [{ quantity: 1, price: plan.amount_cents, description: `PORTELLA EVOLUTION 360 — ${plan.display_name}` }],
+        options: {
+          single_payment: true,
+          valid_until: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        },
       }),
     });
     const payData = await payRes.json();
