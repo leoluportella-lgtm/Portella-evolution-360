@@ -1,0 +1,62 @@
+/* PORTELLA EVOLUTION 360 — Conta e sincronização na nuvem
+   Supabase Auth + user_records (RLS por usuário). Nunca usar service_role no navegador. */
+(()=>{'use strict';
+const SUPABASE_URL='https://lauykczmfucznhbjxhvg.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_CVFHa78rE-PtOfXsOWHcQw_9E2pgxjU';
+const $=s=>document.querySelector(s);
+if(!window.supabase?.createClient){console.error('Supabase SDK não carregado');return}
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+window.PE360_CLOUD=client;
+const css=document.createElement('style');css.textContent=`
+#pe360-auth-wall{position:fixed;inset:0;z-index:99999;background:rgba(9,18,34,.78);display:grid;place-items:center;padding:18px}
+#pe360-auth-card{width:min(100%,440px);background:#fff;border-radius:18px;padding:24px;box-shadow:0 20px 70px #0005}
+#pe360-auth-card h2{margin:0 0 6px;color:#101d35;font-size:22px}
+#pe360-auth-card p{color:#718096;font-size:13px}
+#pe360-auth-card .field{margin:12px 0}
+#pe360-auth-card input{width:100%;padding:12px;border:1px solid #d8deea;border-radius:9px}
+#pe360-auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#pe360-auth-message{font-size:13px;min-height:20px;margin-top:10px;color:#9b6420}
+#pe360-cloud-status{display:inline-flex;align-items:center;gap:7px;border:1px solid #e3e7ee;border-radius:20px;padding:6px 10px;font-size:11px;color:#526078;background:#fff;margin-left:10px}
+#pe360-cloud-status i{width:7px;height:7px;border-radius:50%;background:#c8a45a}
+#pe360-cloud-account{display:flex;align-items:center;gap:7px}
+@media(max-width:600px){#pe360-auth-card{padding:19px}#pe360-cloud-status{font-size:10px}}
+`;document.head.appendChild(css);
+const wall=document.createElement('div');wall.id='pe360-auth-wall';wall.innerHTML=`<div id="pe360-auth-card"><div class="eyebrow">PORTELLA EVOLUTION 360</div><h2>Sua evolução em todos os dispositivos.</h2><p>Entre ou crie sua conta para guardar treinos, técnicas, presença e conquistas na nuvem. Seus registros ficam privados na sua conta.</p><form id="pe360-auth-form"><div class="field"><label for="pe360-email">E-mail</label><input id="pe360-email" type="email" autocomplete="email" required placeholder="seu@email.com"></div><div class="field"><label for="pe360-password">Senha (mínimo de 6 caracteres)</label><input id="pe360-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Sua senha"></div><div id="pe360-auth-actions"><button class="primary" type="submit" id="pe360-login">Entrar e sincronizar</button><button class="secondary" type="button" id="pe360-signup">Criar conta</button></div></form><div id="pe360-auth-message" role="status"></div><button type="button" class="secondary" id="pe360-offline" style="width:100%;margin-top:8px">Continuar sem sincronização</button><p class="notice">Ao criar uma conta, talvez seja necessário confirmar o e-mail antes do primeiro acesso.</p></div>`;
+document.body.appendChild(wall);
+const top=$('.top');if(top){const acct=document.createElement('div');acct.id='pe360-cloud-account';acct.innerHTML='<span id="pe360-cloud-status"><i></i> Conta não conectada</span>';top.appendChild(acct)}
+const status=(s)=>{const el=$('#pe360-cloud-status');if(el)el.innerHTML='<i></i>'+s};
+const msg=s=>{$('#pe360-auth-message').textContent=s};
+const nativeSet=Storage.prototype.setItem;let activeUser=null,syncing=false,debounce={},offline=false;
+function localKeys(){return Object.keys(localStorage).filter(k=>k.startsWith('pe360_'))}
+function parse(v){try{return JSON.parse(v)}catch{return v}}
+function merge(a,b){if(Array.isArray(a)&&Array.isArray(b)){const m=new Map();[...a,...b].forEach(x=>m.set(JSON.stringify(x),x));return [...m.values()]}return b===undefined?a:b}
+async function pushKey(key){if(!activeUser||syncing)return;const raw=localStorage.getItem(key);if(raw===null)return;const {error}=await client.from('user_records').upsert({owner_id:activeUser.id,namespace:'app',record_key:key,payload:{value:parse(raw)}},{onConflict:'owner_id,namespace,record_key'});if(error)throw error}
+async function syncAll(){
+ if(!activeUser||syncing)return;syncing=true;status('Sincronizando…');
+ try{
+  const {data,error}=await client.from('user_records').select('record_key,payload').eq('namespace','app');
+  if(error)throw error;
+  const remote=new Map((data||[]).map(x=>[x.record_key,x.payload?.value]));
+  let needsReload=false;
+  for(const [key,value] of remote){const raw=localStorage.getItem(key);if(raw===null){nativeSet.call(localStorage,key,JSON.stringify(value));needsReload=true;continue}const local=parse(raw);const combined=merge(local,value);if(JSON.stringify(combined)!==JSON.stringify(local)){nativeSet.call(localStorage,key,JSON.stringify(combined));needsReload=true}}
+  for(const key of localKeys()){const value=parse(localStorage.getItem(key));const cloud=remote.get(key);if(cloud===undefined||JSON.stringify(merge(value,cloud))!==JSON.stringify(cloud)){const {error:e}=await client.from('user_records').upsert({owner_id:activeUser.id,namespace:'app',record_key:key,payload:{value}},{onConflict:'owner_id,namespace,record_key'});if(e)throw e}}
+  status('Nuvem sincronizada');
+  if(needsReload&&!sessionStorage.getItem('pe360_sync_reloaded')){sessionStorage.setItem('pe360_sync_reloaded','1');location.reload();return}
+  sessionStorage.removeItem('pe360_sync_reloaded');
+ }catch(e){console.error('Falha na sincronização:',e);status('Falha na nuvem — dados locais preservados');msg('Não foi possível sincronizar: '+(e.message||'verifique sua conexão.'))}
+ finally{syncing=false}
+}
+Storage.prototype.setItem=function(key,value){nativeSet.call(this,key,value);if(typeof key==='string'&&key.startsWith('pe360_')&&activeUser&&!syncing){clearTimeout(debounce[key]);debounce[key]=setTimeout(()=>pushKey(key).then(()=>status('Nuvem sincronizada')).catch(e=>{console.error(e);status('Aguardando conexão')}),500)}};
+function showApp(){wall.style.display='none'}
+function showOnline(){offline=false;showApp();if(activeUser)status('Conectado: '+(activeUser.email||'conta'))}
+async function finishLogin(session){activeUser=session.user;status('Conectando…');await syncAll();if(wall.style.display!=='none')showOnline()}
+$('#pe360-auth-form').addEventListener('submit',async e=>{e.preventDefault();const email=$('#pe360-email').value.trim(),password=$('#pe360-password').value;$('#pe360-login').disabled=true;msg('Entrando…');try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await finishLogin(data.session)}catch(e){msg(e.message||'Não foi possível entrar.')}finally{$('#pe360-login').disabled=false}});
+$('#pe360-signup').addEventListener('click',async()=>{const email=$('#pe360-email').value.trim(),password=$('#pe360-password').value;if(!email||password.length<6){msg('Informe um e-mail válido e uma senha com pelo menos 6 caracteres.');return}$('#pe360-signup').disabled=true;msg('Criando sua conta…');try{const {data,error}=await client.auth.signUp({email,password});if(error)throw error;if(data.session){await finishLogin(data.session)}else{msg('Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre no aplicativo.')}}catch(e){msg(e.message||'Não foi possível criar a conta.')}finally{$('#pe360-signup').disabled=false}});
+$('#pe360-offline').addEventListener('click',()=>{offline=true;showApp();status('Modo local — sem sincronização')});
+async function boot(){try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){await finishLogin(data.session)}else{status('Entre para sincronizar')}}catch(e){console.error(e);msg('A conexão está indisponível. Você pode continuar no modo local.')} }
+client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){activeUser=null;wall.style.display='grid';status('Conta desconectada')}});
+window.addEventListener('focus',()=>{if(activeUser)syncAll()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&activeUser)syncAll()});
+const signout=document.createElement('button');signout.className='secondary';signout.type='button';signout.textContent='Sair';signout.style.cssText='padding:5px 9px;font-size:11px';signout.addEventListener('click',async()=>{if(confirm('Deseja sair da sua conta?'))await client.auth.signOut()});if(top)top.appendChild(signout);
+boot();
+})();
