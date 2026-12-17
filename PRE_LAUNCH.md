@@ -208,3 +208,7 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 - A leitura e exclusão de registros Premium próprios agora continuam disponíveis mesmo após o fim da assinatura; criação e atualização continuam exigindo Premium ativo.
 - O sincronizador consulta os registros Premium próprios para manter a cópia local e a exportação JSON inclui a tabela `pe360_premium_records`.
 - A exclusão de uma chave Premium local, quando a assinatura expirou, remove o registro remoto usando a permissão de DELETE do próprio usuário; isso não libera acesso aos módulos Premium.
+
+
+### Registro dos aceites de cadastro
+- Ajustei o registro de Termos, Privacidade e maioridade para consultar os aceites existentes e inserir somente os que faltam, respeitando as políticas RLS INSERT/SELECT sem depender de UPDATE.
