@@ -29,6 +29,7 @@ Plataforma web responsiva para apoiar a jornada de praticantes de Jiu-Jitsu.
 
 - Página pública de apresentação: `vendas.html`.
 - Documentos-base: `termos.html` e `privacidade.html`.
+- Roteiro operacional para liberar vendas: `PRE_LAUNCH.md`.
 - Os documentos ainda exigem identificação do responsável, canal de atendimento, prazos de retenção e revisão jurídica. A página pública informa que o checkout permanece bloqueado até a configuração de preço e duração.
 
 ## Como executar
