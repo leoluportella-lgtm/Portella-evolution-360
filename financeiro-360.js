@@ -4,7 +4,7 @@
 */
 (()=>{'use strict';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const read=k=>{try{return JSON.parse(localStorage.getItem('pe360_f360_'+k)||'[]')}catch{return []}};
+const read=k=>{try{const v=JSON.parse(localStorage.getItem('pe360_f360_'+k)||'[]');return Array.isArray(v)?v.filter(x=>!x?.__pe360_deleted):v}catch{return []}};
 const write=(k,v)=>localStorage.setItem('pe360_f360_'+k,JSON.stringify(v));
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const today=()=>new Date().toISOString().slice(0,10), month=()=>today().slice(0,7);
