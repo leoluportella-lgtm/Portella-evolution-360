@@ -145,3 +145,9 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 ### Limites ainda não resolvidos
 - A união de listas continua usando identidade JSON integral; edição simultânea do mesmo item em dois dispositivos pode gerar versões duplicadas. A migração para IDs estáveis, timestamps por item e tombstones versionados ainda está pendente.
 - A integração de mídias está implementada no código, mas ainda depende de teste funcional com sessão autenticada e aparelhos reais.
+
+
+### Ajuste de autorização Premium — compatibilidade com o webhook
+- A leitura do webhook confirmou que o pedido de catálogo `athlete_premium` é convertido para `plan_code = 'premium'` na tabela `pe360_entitlements`.
+- Corrigi as quatro políticas RLS de `pe360_premium_records` para exigir exatamente `plan_code = 'premium'`, status ativo, início já ocorrido e expiração futura. Isso alinha a autorização do banco ao valor efetivamente gravado pelo webhook.
+- A saída segura agora também preserva o cache local quando fotos ainda estão em Base64 por falha temporária de upload. O acesso offline fica bloqueado enquanto os dados permanecem vinculados à conta anterior.
