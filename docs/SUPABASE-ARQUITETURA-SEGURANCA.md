@@ -28,7 +28,9 @@
 - Registros locais em JSON são sincronizados em `user_records`.
 - Atualizações remotas são recebidas por Realtime.
 - Dados antigos não são importados automaticamente: o titular deve confirmar a importação neste dispositivo.
-- `pe360_foto_perfil` não é sincronizada como base64; sua integração com Storage privado ainda está pendente.
+- A foto do perfil é enviada como JPEG redimensionado ao bucket privado `athlete-private`, no caminho `<UUID>/profile/avatar.jpg`.
+- O caminho da foto é salvo em `profiles.avatar_path`; o download usa URL assinada temporária.
+- A cópia local é preservada para funcionamento imediato; fotos antigas locais são enviadas à nuvem quando a conta ainda não tem `avatar_path`.
 
 ## Limitações e testes pendentes
 - Site URL e Redirect URLs precisam ser configurados para o endereço final do GitHub Pages no painel Supabase.
@@ -36,12 +38,12 @@
 - Não foi executado teste de navegador ponta a ponta nem teste negativo com duas contas reais.
 - Se o carregamento do CDN falhar, o login não abre; autenticação e sincronização exigem conexão.
 - A importação do legado é por consentimento e não apaga a cópia antiga do aparelho.
-- Fotos e anexos serão enviados ao bucket privado em etapa separada.
+- A integração de foto foi implementada na branch de desenvolvimento, mas ainda depende de teste real no navegador com upload, download em outro aparelho e remoção.
 - O módulo Social continua com persistência local/rascunhos; não está convertido em feed multiusuário.
 
 ## Próximas etapas
 1. Configurar Site URL e Redirect URLs.
 2. Validar cadastro, confirmação por e-mail, login e recuperação.
-3. Migrar foto para Storage privado.
+3. Testar upload, download e remoção da foto no Storage privado.
 4. Testar isolamento com duas contas e dois dispositivos.
 5. Definir papéis professor/administrador antes de liberar recursos administrativos.
