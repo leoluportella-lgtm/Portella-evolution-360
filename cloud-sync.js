@@ -48,15 +48,15 @@ async function syncAll(){
 }
 Storage.prototype.setItem=function(key,value){nativeSet.call(this,key,value);if(typeof key==='string'&&key.startsWith('pe360_')&&activeUser&&!syncing){clearTimeout(debounce[key]);debounce[key]=setTimeout(()=>pushKey(key).then(()=>status('Nuvem sincronizada')).catch(e=>{console.error(e);status('Aguardando conexão')}),500)}};
 function showApp(){wall.style.display='none'}
-function showOnline(){offline=false;showApp();if(activeUser)status('Conectado: '+(activeUser.email||'conta'))}
+function showOnline(){offline=false;showApp();if(activeUser){status('Conectado: '+(activeUser.email||'conta'));if(signout)signout.style.display='inline-block'}}
 async function finishLogin(session){activeUser=session.user;status('Conectando…');await syncAll();if(wall.style.display!=='none')showOnline()}
 $('#pe360-auth-form').addEventListener('submit',async e=>{e.preventDefault();const email=$('#pe360-email').value.trim(),password=$('#pe360-password').value;$('#pe360-login').disabled=true;msg('Entrando…');try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;await finishLogin(data.session)}catch(e){msg(e.message||'Não foi possível entrar.')}finally{$('#pe360-login').disabled=false}});
 $('#pe360-signup').addEventListener('click',async()=>{const email=$('#pe360-email').value.trim(),password=$('#pe360-password').value;if(!email||password.length<6){msg('Informe um e-mail válido e uma senha com pelo menos 6 caracteres.');return}$('#pe360-signup').disabled=true;msg('Criando sua conta…');try{const {data,error}=await client.auth.signUp({email,password});if(error)throw error;if(data.session){await finishLogin(data.session)}else{msg('Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre no aplicativo.')}}catch(e){msg(e.message||'Não foi possível criar a conta.')}finally{$('#pe360-signup').disabled=false}});
-$('#pe360-offline').addEventListener('click',()=>{offline=true;showApp();status('Modo local — sem sincronização')});
+$('#pe360-offline').addEventListener('click',()=>{offline=true;showApp();if(signout)signout.style.display='none';status('Modo local — sem sincronização')});
 async function boot(){try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){await finishLogin(data.session)}else{status('Entre para sincronizar')}}catch(e){console.error(e);msg('A conexão está indisponível. Você pode continuar no modo local.')} }
-client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){activeUser=null;wall.style.display='grid';status('Conta desconectada')}});
+client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){activeUser=null;wall.style.display='grid';if(signout)signout.style.display='none';status('Conta desconectada')}});
 window.addEventListener('focus',()=>{if(activeUser)syncAll()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&activeUser)syncAll()});
-const signout=document.createElement('button');signout.className='secondary';signout.type='button';signout.textContent='Sair';signout.style.cssText='padding:5px 9px;font-size:11px';signout.addEventListener('click',async()=>{if(confirm('Deseja sair da sua conta?'))await client.auth.signOut()});if(top)top.appendChild(signout);
+const signout=document.createElement('button');signout.className='secondary';signout.type='button';signout.textContent='Sair';signout.style.cssText='padding:5px 9px;font-size:11px;display:none';signout.addEventListener('click',async()=>{if(confirm('Deseja sair da sua conta?'))await client.auth.signOut()});if(top)top.appendChild(signout);
 boot();
 })();
