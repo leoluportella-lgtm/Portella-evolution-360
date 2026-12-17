@@ -40,19 +40,19 @@ Esta branch de integração prepara a aplicação estática/PWA para autenticaç
 Ainda não estão concluídos:
 1. Testes ponta a ponta de cadastro, confirmação de e-mail, login e recuperação.
 2. Validação com duas contas reais e dois dispositivos para confirmar isolamento e sincronização.
-3. Migração de fotos para Storage privado e integração de anexos.
-3. Social multiusuário real, mensagens entregues, grupos compartilhados e moderação central.
-4. Conta autenticada de professor, validação remota de graduações e avaliação oficial.
-5. IA Sensei conversacional conectada a um modelo e com acesso seguro aos dados do aluno.
-6. Notificações push e lembretes fora do aplicativo.
-7. Pagamentos, assinaturas FREE/PRO e gestão de permissões comerciais.
-8. Armazenamento remoto de fotos, vídeos e certificados.
+3. Testar upload, download e remoção da foto de perfil no Storage privado (implementação nesta branch).
+4. Social multiusuário real, mensagens entregues, grupos compartilhados e moderação central.
+5. Conta autenticada de professor, validação remota de graduações e avaliação oficial.
+6. IA Sensei conversacional conectada a um modelo e com acesso seguro aos dados do aluno.
+7. Notificações push e lembretes fora do aplicativo.
+8. Pagamentos, assinaturas FREE/PRO e gestão de permissões comerciais.
+9. Armazenamento remoto de vídeos e certificados.
 
 Esses recursos dependem de infraestrutura de servidor, autenticação, banco de dados e serviços externos. A autenticação e sincronização estão em implementação nesta branch; não devem ser consideradas prontas até os testes e a publicação. Os dados locais podem ser apagados se o usuário limpar os dados do navegador; exportação/backup local deve ser feita antes de trocar de aparelho.
 
 ## Privacidade e segurança
 
-Os dados desta versão são armazenados no navegador e neste dispositivo. Não use esta versão local para guardar informações sensíveis. O lançamento comercial deverá implementar LGPD, permissões por perfil, consentimento para menores, controle de compartilhamento e armazenamento seguro.
+Na versão atualmente publicada em `main`, os dados permanecem no navegador e neste dispositivo. A integração Supabase desta branch está em validação e ainda não deve ser tratada como produção. O lançamento comercial deverá implementar LGPD, permissões por perfil, consentimento para menores, controle de compartilhamento e armazenamento seguro.
 
 ## Identidade visual
 
