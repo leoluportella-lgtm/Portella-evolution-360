@@ -27,7 +27,7 @@ const pages={
 };
 modules.forEach(([id])=>{const s=document.createElement('section');s.id='page-'+id;s.className='hidden';s.innerHTML=pages[id];content.appendChild(s)});
 const switchPage=p=>{document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.toggle('hidden',x.id!=='page-'+p));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));window.scrollTo({top:0,behavior:'smooth'});render()};
-document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.page)));
+document.querySelectorAll('[data-page]').forEach(b=>{if(modules.some(([id])=>id===b.dataset.page))b.addEventListener('click',()=>switchPage(b.dataset.page));});
 const bind=(id,key,after)=>{const f=$('#'+id);f.addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const rows=get(key);rows.unshift({...d,id:Date.now(),created:new Date().toISOString()});put(key,rows);f.reset();if(id==='pe-graduacao')refreshBeltOptions();if(after)after();render();alert('Registro salvo neste dispositivo.');});};
 const list=(id,key,fn)=>{const el=$('#'+id),rows=get(key);el.innerHTML=rows.length?rows.map((x,i)=>'<div class="item">'+fn(x,i)+'<button class="secondary" data-remove="'+key+'" data-index="'+i+'">Excluir</button></div>').join(''):'<div class="empty">Nenhum registro cadastrado.</div>';};
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
