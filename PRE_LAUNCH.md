@@ -183,3 +183,11 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 ### Separação do painel financeiro administrativo
 - A auditoria identificou que `financeiro-360.js` injeta um painel de gestor (receitas, planos e estratégia de negócio) sobre a página de finanças do atleta. Como ainda não existe autorização administrativa por papel/usuário, removi esse script do carregamento público para não expor controles de gestão a assinantes comuns.
 - O arquivo foi preservado no repositório para futura integração em uma área administrativa protegida. A tela de custos do atleta permanece disponível sob a regra Premium.
+
+
+### Consentimento específico para dados de saúde
+- O módulo Saúde e Recuperação agora exige autorização específica antes de gravar dados de sono, fadiga, dores, desconfortos e bem-estar.
+- O aceite é consultado e registrado na tabela `pe360_user_consents`, com versão `health-2026-12-17-v1`, separado do aceite geral de Termos/Privacidade.
+- Se a consulta ou o registro do aceite falhar, o novo registro de saúde não é salvo.
+- A Política de Privacidade foi atualizada para explicar a autorização específica e o armazenamento privado das fotos do atleta e professor.
+- Ainda falta publicar um canal efetivo para revogação/solicitações, revisar a base legal e testar o fluxo com conta autenticada. A revisão jurídica continua sendo bloqueador comercial.
