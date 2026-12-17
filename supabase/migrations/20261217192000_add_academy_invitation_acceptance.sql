@@ -53,13 +53,12 @@ begin
 end $$;
 
 create or replace function public.pe360_revoke_academy_membership(p_membership_id uuid)
-returns void language plpgsql security definer set search_path=public,auth,pg_temp as $$
+returns void language plpgsql security definer set search_path=public,auth,pg_temp as $
 begin
  if auth.uid() is null then raise exception 'Authentication required'; end if;
- if not exists(select 1 from public.pe360_entitlements e where e.user_id=auth.uid() and e.plan_code='academy' and e.status='active' and e.starts_at<=now() and e.expires_at>now()) then raise exception 'An active academy entitlement is required'; end if;
  update public.pe360_academy_memberships set status='revoked' where id=p_membership_id and academy_owner_id=auth.uid() and status in ('pending','active');
  if not found then raise exception 'Membership not found or already revoked'; end if;
-end $$;
+end $;
 
 revoke all on function public.pe360_invite_athlete_by_email(text,text) from public,anon;
 revoke all on function public.pe360_accept_academy_invite(uuid) from public,anon;
