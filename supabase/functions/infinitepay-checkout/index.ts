@@ -1,0 +1,91 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Content-Type": "application/json",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: cors });
+
+function getKeys() {
+  const publishableRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+  const publishable = publishableRaw ? JSON.parse(publishableRaw).default : Deno.env.get("SUPABASE_ANON_KEY");
+  const secretRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
+  const secret = secretRaw ? JSON.parse(secretRaw).default : Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!publishable || !secret) throw new Error("Supabase server keys are unavailable");
+  return { publishable, secret, isNewSecret: Boolean(secretRaw) };
+}
+function adminHeaders(secret: string, isNewSecret: boolean, extra: Record<string,string> = {}) {
+  const h: Record<string,string> = { apikey: secret, "Content-Type": "application/json", ...extra };
+  if (!isNewSecret) h.Authorization = `Bearer ${secret}`;
+  return h;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Método não permitido." }, 405);
+  try {
+    const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+    if (!token) return json({ error: "Faça login para continuar." }, 401);
+    const { publishable, secret, isNewSecret } = getKeys();
+    const base = Deno.env.get("SUPABASE_URL")!;
+    const authRes = await fetch(`${base}/auth/v1/user`, {
+      headers: { apikey: publishable, Authorization: `Bearer ${token}` },
+    });
+    if (!authRes.ok) return json({ error: "Sessão inválida. Entre novamente." }, 401);
+    const user = await authRes.json();
+    const body = await req.json();
+    const planCode = String(body.plan_code || "");
+    if (!["athlete_premium", "academy_professor"].includes(planCode)) {
+      return json({ error: "Plano inválido." }, 400);
+    }
+    const headers = adminHeaders(secret, isNewSecret);
+    const planRes = await fetch(`${base}/rest/v1/pe360_plan_catalog?select=plan_code,display_name,amount_cents&plan_code=eq.${planCode}&active=eq.true&limit=1`, { headers });
+    if (!planRes.ok) throw new Error("Não foi possível consultar o catálogo de planos.");
+    const plans = await planRes.json();
+    const plan = plans[0];
+    if (!plan || !Number.isInteger(plan.amount_cents) || plan.amount_cents < 100) {
+      return json({ error: "O preço deste plano ainda não foi configurado. Nenhuma cobrança foi criada.", code: "PLAN_PRICE_NOT_CONFIGURED" }, 409);
+    }
+    const orderNsu = crypto.randomUUID();
+    const orderRes = await fetch(`${base}/rest/v1/pe360_payment_orders`, {
+      method: "POST",
+      headers: adminHeaders(secret, isNewSecret, { Prefer: "return=representation" }),
+      body: JSON.stringify({
+        owner_id: user.id, plan_code: planCode, amount_cents: plan.amount_cents,
+        status: "pending", order_nsu: orderNsu,
+      }),
+    });
+    if (!orderRes.ok) throw new Error("Não foi possível registrar o pedido com segurança.");
+    const orderRows = await orderRes.json();
+    const webhookUrl = `${base}/functions/v1/infinitepay-webhook`;
+    const payRes = await fetch("https://api.checkout.infinitepay.io/links", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        handle: "portellareis",
+        order_nsu: orderNsu,
+        webhook_url: webhookUrl,
+        items: [{ quantity: 1, price: plan.amount_cents, description: `PORTELLA EVOLUTION 360 — ${plan.display_name}` }],
+      }),
+    });
+    const payData = await payRes.json();
+    if (!payRes.ok || !payData.url) {
+      await fetch(`${base}/rest/v1/pe360_payment_orders?order_nsu=eq.${orderNsu}`, {
+        method: "PATCH", headers: adminHeaders(secret, isNewSecret),
+        body: JSON.stringify({ status: "failed", updated_at: new Date().toISOString() }),
+      });
+      return json({ error: "A InfinitePay não conseguiu gerar o link agora. Tente novamente." }, 502);
+    }
+    await fetch(`${base}/rest/v1/pe360_payment_orders?order_nsu=eq.${orderNsu}`, {
+      method: "PATCH", headers: adminHeaders(secret, isNewSecret),
+      body: JSON.stringify({ checkout_url: payData.url, updated_at: new Date().toISOString() }),
+    });
+    return json({ checkout_url: payData.url, order_nsu: orderNsu, amount_cents: plan.amount_cents });
+  } catch (e) {
+    console.error("infinitepay-checkout:", e);
+    return json({ error: "Não foi possível iniciar o pagamento." }, 500);
+  }
+});
