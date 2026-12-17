@@ -88,10 +88,10 @@ async function refreshAccess(){
 async function syncAll(){
  if(!activeUser||syncing)return false;syncing=true;status('Sincronizando…');
  try{
-  const {data,error}=await client.from('user_records').select('record_key,payload,updated_at').eq('namespace','app');
-  if(error)throw error;
-  const remote=new Map((data||[]).map(x=>[x.record_key,x]));
-  const premiumResult=await client.from('pe360_premium_records').select('record_key,payload,updated_at').eq('namespace','app');if(premiumResult.error)throw premiumResult.error;for(const row of (premiumResult.data||[]))remote.set(row.record_key,row);
+  const fetchAllRows=async(makeQuery)=>{const all=[];let from=0;for(let page=0;page<100;page++){const {data,error}=await makeQuery().order('record_key',{ascending:true}).range(from,from+999);if(error)throw error;all.push(...(data||[]));if(!data||data.length<1000)return all;from+=1000}throw new Error('A sincronização excedeu 100.000 registros em uma tabela; os dados locais foram preservados.')};
+  const data=await fetchAllRows(()=>client.from('user_records').select('record_key,payload,updated_at').eq('namespace','app'));
+  const remote=new Map(data.map(x=>[x.record_key,x]));
+  const premiumRows=await fetchAllRows(()=>client.from('pe360_premium_records').select('record_key,payload,updated_at').eq('namespace','app'));for(const row of premiumRows)remote.set(row.record_key,row);
   for(const marker of Object.keys(localStorage).filter(k=>k.startsWith('pe360_sync_deleted_'))){
    const item=parse(localStorage.getItem(marker)||'null');if(!item?.key)continue;if(isPremiumRecordKey(item.key)&&!window.PE360_ACCESS?.hasPremium){const {error:e}=await client.from('pe360_premium_records').delete().eq('owner_id',activeUser.id).eq('namespace','app').eq('record_key',item.key);if(e)throw e;remote.delete(item.key);nativeRemove.call(localStorage,marker);continue}
    const row=remote.get(item.key),remoteDeleted=row?.payload?.__pe360_deleted===true;
