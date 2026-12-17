@@ -191,3 +191,8 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 - Se a consulta ou o registro do aceite falhar, o novo registro de saúde não é salvo.
 - A Política de Privacidade foi atualizada para explicar a autorização específica e o armazenamento privado das fotos do atleta e professor.
 - Ainda falta publicar um canal efetivo para revogação/solicitações, revisar a base legal e testar o fluxo com conta autenticada. A revisão jurídica continua sendo bloqueador comercial.
+
+
+### PWA e cache offline
+- A auditoria encontrou o service worker pré-carregando versões antigas dos módulos, inclusive o painel financeiro administrativo removido da área pública. Atualizei a lista de arquivos do app shell, removi o script administrativo e incrementei o cache para `portella-evolution-360-v38`.
+- O teste de instalação/atualização do PWA em Android ainda precisa ser realizado no aparelho físico.
