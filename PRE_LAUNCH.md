@@ -77,3 +77,31 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 - Fotos de perfil e mídia ainda precisam de fluxo completo de upload/remoção em armazenamento privado.
 
 **Não abrir vendas até que todos os bloqueadores acima estejam resolvidos, os testes concluídos e o titular autorize expressamente a ativação comercial.**
+
+## Rechecagem técnica — 17/12/2026 (continuação)
+
+### Infraestrutura de mídia — infraestrutura existente, integração pendente
+- Os buckets privados `athlete-private` e `pe360-private-media` já existem no Storage.
+- Ambos estão configurados como privados, com limite de 10 MiB por arquivo e tipos MIME permitidos.
+- As políticas RLS de Storage já permitem que usuários autenticados leiam, enviem, atualizem e removam somente objetos cujo primeiro diretório seja o próprio UUID, no bucket correspondente.
+- Portanto, **não é necessário criar buckets nem repetir as políticas**. A pendência real é integrar os formulários do aplicativo ao upload/download com URLs assinadas, salvar apenas o caminho do objeto em `profiles.avatar_path` e migrar as fotos atualmente gravadas como Base64 no navegador.
+- A foto do professor também é gravada em Base64 dentro de `pe360_professor_profile`; a migração deve abranger esse perfil e mídias associadas, sem perder dados existentes.
+
+### Proteção Premium — diagnóstico mais preciso
+- `pe360_entitlements` tem RLS habilitado e a política de leitura limita cada usuário ao próprio registro. Não há política de escrita para usuários comuns; os privilégios SQL de INSERT/UPDATE, isoladamente, não liberam escrita quando RLS não autoriza.
+- O aplicativo consulta a permissão para exibir ou ocultar módulos, mas os registros funcionais dos módulos continuam sincronizados na tabela genérica `user_records`, namespace `app`. Essa tabela aceita operações do próprio usuário e não distingue registros Free de Premium.
+- Assim, **a barreira visual não constitui autorização de servidor para os dados Premium**. Antes de vender, mapear cada chave de dados por módulo, separar registros Premium em armazenamento dedicado e aplicar RLS que valide uma assinatura ativa e não expirada. Não aplicar bloqueio genérico na tabela atual sem mapear e migrar as chaves, pois isso pode interromper dados legítimos do usuário.
+
+### Sincronização — limitações confirmadas no código
+- A sincronização atual percorre chaves `pe360_*` e usa tombstones para exclusões.
+- A união de arrays usa a serialização JSON do objeto inteiro como identidade. Se um mesmo item for editado em dois dispositivos, versões diferentes podem coexistir; não existe resolução robusta de conflito por ID/versão por registro.
+- A correção exige mapear os módulos e seus identificadores, datas de atualização e regras de exclusão; depois implementar merge por registro e testar com duas contas/dispositivos. Não fazer substituição em massa nem apagar dados existentes como parte da correção.
+
+### Próxima sequência técnica aprovada para execução
+1. Mapear chaves e operações de cada módulo e preparar a separação dos dados Premium, preservando o conteúdo atual.
+2. Integrar fotos do atleta e do professor aos buckets privados existentes, usando caminhos por usuário e URLs assinadas.
+3. Implementar sincronização por registro com resolução de conflitos e tombstones consistentes.
+4. Rodar testes automatizados e manuais de isolamento, autorização, sincronização e mídia.
+5. Concluir configuração comercial, documentação legal e testes de pagamento somente após autorização expressa para qualquer pagamento real.
+
+**Restrições mantidas:** não ativar o catálogo `athlete_premium`, não criar links de cobrança, não realizar pagamentos reais e não ativar o plano Academia/Professor.
