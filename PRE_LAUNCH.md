@@ -125,3 +125,23 @@ A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagame
 - Validar em dois dispositivos o comportamento de sincronização e exclusão. A resolução de conflitos de edição simultânea por ID/versão ainda não está concluída.
 - A proteção de dados está preparada no banco, mas não declarar o fluxo Premium ponta a ponta pronto para venda antes dos testes com contas reais.
 - Não foram ativadas cobranças, links de pagamento ou qualquer plano.
+
+
+### Fotos privadas — integração implementada, validação pendente
+- O aplicativo agora migra fotos Base64 existentes do atleta e do professor para o bucket privado `pe360-private-media`, somente depois de confirmar o login.
+- Uploads aceitam JPG, PNG e WebP, respeitam o limite de 10 MiB do bucket e usam diretórios iniciados pelo UUID do próprio usuário.
+- O aplicativo guarda o caminho do objeto, não a URL assinada. As imagens são exibidas por URLs assinadas temporárias; a renovação ocorre ao carregar/sincronizar.
+- Se o upload falhar, o Base64 original permanece no dispositivo; a rotina não apaga a foto original antes da confirmação do upload.
+- A remoção de fotos tenta excluir o objeto privado antes de remover a referência local.
+- Dados de imagem em Base64 não são enviados para a tabela genérica durante a migração.
+- Ainda é necessário validar upload, exibição em outro aparelho, remoção e comportamento offline com contas de teste.
+
+### Isolamento local entre contas
+- O sincronizador passou a vincular o cache local ao UUID da conta autenticada.
+- Se uma pessoa tentar entrar com outra conta no mesmo navegador enquanto houver dados locais vinculados à conta anterior, o aplicativo interrompe a sincronização e pede que a pessoa volte à conta anterior e use a saída segura. Isso evita misturar dados de contas diferentes.
+- A saída segura sincroniza e limpa o cache local, inclusive a identificação da conta. A exportação de dados não inclui esse identificador interno.
+- Validar o fluxo com duas contas de teste no mesmo navegador antes de abrir ao público.
+
+### Limites ainda não resolvidos
+- A união de listas continua usando identidade JSON integral; edição simultânea do mesmo item em dois dispositivos pode gerar versões duplicadas. A migração para IDs estáveis, timestamps por item e tombstones versionados ainda está pendente.
+- A integração de mídias está implementada no código, mas ainda depende de teste funcional com sessão autenticada e aparelhos reais.
