@@ -1,14 +1,13 @@
 # Pendências que dependem do titular — PORTELLA EVOLUTION 360
 
-Este documento separa as ações que exigem acesso, decisão ou validação do titular. Não ativar vendas nem cobranças até a conclusão e aprovação expressa.
+Este documento separa apenas o que exige informação, decisão, acesso ou teste físico do titular. As tarefas técnicas seguem sendo executadas sem pedir confirmações a cada etapa. Vendas e cobranças permanecem desativadas.
 
-## 1. InfinitePay — credencial privada
-- Entrar na conta InfinitePay e gerar a API Key de integração.
-- No Supabase, abrir o projeto `lauykczmfucznhbjxhvg`, acessar Edge Functions / Secrets e cadastrar:
-  - Nome: `INFINITEPAY_API_KEY`
-  - Valor: a chave gerada na InfinitePay.
-- Nunca enviar a chave por WhatsApp, e-mail aberto, GitHub ou conversa do ChatGPT.
-- Confirmar apenas que o segredo foi cadastrado; não compartilhar o valor.
+## 1. InfinitePay — validação final da credencial e pagamento
+- A API Key foi criada e o segredo INFINITEPAY_API_KEY aparece cadastrado no Supabase.
+- A presença do nome do segredo não comprova que o valor esteja correto; não compartilhar a chave em conversas, GitHub, e-mail aberto ou mensagens.
+- O checkout continua bloqueado porque o catálogo ainda não tem preço configurado. Nenhuma cobrança foi iniciada.
+- Quando segurança, documentos e testes forem concluídos, será necessária autorização expressa para qualquer teste com pagamento real e eventual reembolso.
+- O webhook foi corrigido: após confirmação independente por payment_check, a concessão de 30 dias é transacional e idempotente. Isso foi testado com pedido temporário e rollback, sem transação real.
 
 ## 2. Identificação legal e atendimento
 Fornecer para publicação nos Termos e na Política de Privacidade:
@@ -22,27 +21,32 @@ Fornecer para publicação nos Termos e na Política de Privacidade:
 Não publicar documentos com campos pendentes e não abrir vendas antes da revisão.
 
 ## 3. Validação manual no aparelho
-Após a publicação da versão mais recente:
-- Abrir o app no Android e atualizar a página; se estiver instalado como PWA, fechar e abrir novamente para receber o novo cache.
+Depois de abrir a versão mais recente no Android:
+- Fechar e reabrir o aplicativo/PWA ou atualizar a página para receber o cache novo.
 - Entrar com a mesma conta já utilizada no projeto.
+- Exportar um backup JSON e confirmar que o arquivo foi baixado.
+- Em uma conta/dispositivo de teste, restaurar o backup da mesma conta e conferir registros e fotos.
 - Registrar um treino e uma técnica; confirmar que aparecem em outro dispositivo com a mesma conta.
 - Alterar e excluir um registro; confirmar que a mudança e a exclusão sincronizam.
 - Enviar foto do atleta e foto do professor; verificar se aparecem após sair e entrar novamente.
-- Confirmar que a conta Free não abre os módulos Premium.
-- Confirmar que uma conta Premium de teste abre os módulos apenas durante a validade.
-- Testar exportação JSON e exclusão de uma conta descartável. Não usar a conta principal para o teste de exclusão.
+- Confirmar que a conta Free não abre módulos Premium e que o acesso Premium respeita validade.
 
-## 4. Aprovação de teste de pagamento
-- Nenhum pagamento real foi executado.
-- InfinitePay não oferece ambiente sandbox para este fluxo.
-- Quando a credencial estiver configurada e os demais bloqueadores forem resolvidos, decidir expressamente se autoriza um teste real de baixo valor (por exemplo, R$ 1,00) e o respectivo reembolso.
-- Não ativar o catálogo, checkout ou cobranças antes dessa autorização.
+Não usar a conta principal para teste de exclusão. A restauração não importa entitlements nem pagamentos; esses dados são controlados no servidor.
 
-## 5. Escopo de idade
+## 4. Escopo de idade
 - O cadastro atual é restrito a maiores de 18 anos.
 - Se o produto for atender atletas menores de idade, será necessário aprovar e implementar fluxo de responsável legal, consentimentos específicos e salvaguardas próprias antes de cadastrar menores.
 
+## 5. Decisões comerciais
+- Preço de lançamento aprovado: R$ 19,90 por 30 dias.
+- Preço planejado após validação: R$ 29,90 por 30 dias.
+- Preço do plano Academia/Professor ainda não definido.
+- Recorrência automática não está implementada; o fluxo atual é por período avulso de 30 dias.
+- Não ativar catálogo, checkout ou cobranças sem autorização expressa.
+
 ## Estado atual
-- Preços aprovados: R$ 19,90 por 30 dias no lançamento; R$ 29,90 por 30 dias depois da validação.
-- Planos e cobranças continuam inativos.
-- Não compartilhar segredos nem dados pessoais neste arquivo.
+- A aplicação e as correções técnicas seguem em publicação contínua.
+- O webhook de pagamento está implantado, mas não houve pagamento real.
+- A proteção contra senhas vazadas continua indisponível na configuração/plano atual do Supabase; manter senha forte e não prometer proteção contra senhas comprometidas.
+- A validação manual em aparelho, a identificação legal, o canal de suporte e a autorização para teste real de pagamento continuam sendo dependências externas.
+- Nunca compartilhar segredos nem dados pessoais neste arquivo.
