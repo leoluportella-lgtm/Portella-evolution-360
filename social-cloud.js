@@ -24,5 +24,5 @@ if(b.dataset.cloudDelete&&confirm('Excluir sua publicação?')){const {error}=aw
 if(b.dataset.cloudEventDelete&&confirm('Excluir encontro?')){const {error}=await client.from('pe360_social_events').delete().eq('id',b.dataset.cloudEventDelete);note(error?'Falha ao excluir encontro: '+error.message:'Encontro excluído.');await loadEvents()}
 });
 async function boot(){const {data,error}=await client.auth.getUser();if(error||!data.user){note('Entre com sua conta para acessar o Social do Tatame compartilhado. Os dados locais antigos continuam neste aparelho.');return}user=data.user;ready=true;await Promise.all([loadFeed(),loadEvents(),loadMessages()]);}
-client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user){user=session.user;boot()}if(event==='SIGNED_OUT'){user=null;note('Sessão encerrada. O mural online está bloqueado até novo login.')}});boot();
+client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user){user=session.user;boot()}if(event==='SIGNED_OUT'){user=null;['#st-feed-list','#st-event-list','#st-message-list'].forEach(sel=>{const box=$(sel);if(box)box.innerHTML='<div class="empty">Entre novamente para visualizar os dados compartilhados.</div>'});note('Sessão encerrada. Os dados online foram ocultados até novo login.')}});boot();
 })();
