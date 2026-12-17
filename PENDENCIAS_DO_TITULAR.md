@@ -5,7 +5,7 @@ Este documento separa apenas o que exige informação, decisão, acesso ou teste
 ## 1. InfinitePay — validação final da credencial e pagamento
 - A API Key foi criada e o segredo INFINITEPAY_API_KEY aparece cadastrado no Supabase.
 - A presença do nome do segredo não comprova que o valor esteja correto; não compartilhar a chave em conversas, GitHub, e-mail aberto ou mensagens.
-- O checkout continua bloqueado porque o catálogo ainda não tem preço configurado. Nenhuma cobrança foi iniciada.
+- O catálogo está desativado: Atleta Premium tem R$ 19,90 configurados, mas permanece inativo; Academia/Professor está sem preço e inativo. O checkout exige plano ativo e, por isso, não gera links nem cobranças.
 - Quando segurança, documentos e testes forem concluídos, será necessária autorização expressa para qualquer teste com pagamento real e eventual reembolso.
 - O webhook foi corrigido: após confirmação independente por payment_check, a concessão de 30 dias é transacional e idempotente. Isso foi testado com pedido temporário e rollback, sem transação real.
 
