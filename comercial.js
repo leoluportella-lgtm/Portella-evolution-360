@@ -1,0 +1,52 @@
+/* PORTELLA EVOLUTION 360 — Planos e Integrações Comerciais */
+(()=>{
+'use strict';
+const nav=document.querySelector('.nav'),content=document.querySelector('.content');
+if(!nav||!content||document.querySelector('#page-comercial'))return;
+const btn=document.createElement('button');btn.dataset.page='comercial';btn.innerHTML='<b>R$</b> Planos e vendas';nav.appendChild(btn);
+const page=document.createElement('section');page.id='page-comercial';page.className='hidden';
+page.innerHTML=`
+<div class="eyebrow">PORTELLA EVOLUTION 360 · NEGÓCIO</div>
+<div class="section-head"><h3>PLANOS, ASSINATURAS E INTEGRAÇÕES</h3><span class="tag">Central comercial</span></div>
+<div class="panel">
+ <h3>Estrutura de planos</h3>
+ <p class="muted">Modelo inicial para organizar a oferta. Valores e limites ainda precisam ser aprovados antes de publicar ou cobrar.</p>
+ <div class="pe-sales-grid">
+  <article class="pe-sales-card"><span class="pe-sales-kicker">ENTRADA</span><h3>Aluno Free</h3><div class="pe-sales-price">Gratuito</div><p>Perfil do atleta, registro básico de treinos e acesso inicial à jornada.</p><ul><li>Cadastro e perfil</li><li>Registros essenciais</li><li>Conhecer a plataforma</li></ul><span class="tag">Aquisição de usuários</span></article>
+  <article class="pe-sales-card pe-sales-featured"><span class="pe-sales-kicker">INDIVIDUAL</span><h3>Atleta Premium</h3><div class="pe-sales-price">Preço a definir</div><p>Experiência completa para acompanhar a evolução individual.</p><ul><li>Tatame Memory 360</li><li>Gráficos e relatórios evolutivos</li><li>Diário, metas e histórico</li><li>Recursos avançados liberados</li></ul><span class="tag">Assinatura mensal/anual</span></article>
+  <article class="pe-sales-card"><span class="pe-sales-kicker">PROFISSIONAL</span><h3>Academia / Professor</h3><div class="pe-sales-price">Preço a definir</div><p>Ferramentas para professores e academias acompanharem suas equipes.</p><ul><li>Painel do professor</li><li>Gestão de alunos e turmas</li><li>Acompanhamento de frequência</li><li>Relatórios da equipe</li></ul><span class="tag">Planos por tamanho da equipe</span></article>
+ </div>
+</div>
+<div class="pe-sales-grid pe-sales-lower">
+ <div class="panel"><h3>Canais de venda</h3><div class="pe-sales-row"><strong>Site oficial / página de vendas</strong><span class="tag">Planejado</span></div><div class="pe-sales-row"><strong>Instagram e Facebook</strong><span class="tag">Divulgação</span></div><div class="pe-sales-row"><strong>WhatsApp Business</strong><span class="tag">Atendimento</span></div><div class="pe-sales-row"><strong>Plataformas de infoprodutos</strong><span class="tag">Avaliar taxas e recorrência</span></div><p class="notice">A publicação em cada canal será feita depois de termos checkout, termos e entrega de acesso configurados.</p></div>
+ <div class="panel"><h3>Integrações de pagamento</h3><div class="pe-sales-row"><strong>Mercado Pago</strong><span class="tag">A integrar</span></div><div class="pe-sales-row"><strong>Stripe</strong><span class="tag">A integrar</span></div><div class="pe-sales-row"><strong>Hotmart / Kiwify</strong><span class="tag">Avaliar adequação</span></div><div class="pe-sales-row"><strong>Webhooks e controle de acesso</strong><span class="tag">Necessário</span></div><p class="notice">Nenhum meio de pagamento está conectado ainda. Não informe aos clientes que a cobrança automática está ativa.</p></div>
+</div>
+<div class="panel"><h3>Checklist para começar a vender</h3><div class="pe-sales-checks">
+<label><input type="checkbox" disabled> Definir preços, periodicidade e limites de cada plano</label>
+<label><input type="checkbox" disabled> Separar recursos Free, Premium e Academia no aplicativo</label>
+<label><input type="checkbox" disabled> Criar página pública de apresentação e checkout</label>
+<label><input type="checkbox" disabled> Integrar pagamento recorrente e webhooks de confirmação/cancelamento</label>
+<label><input type="checkbox" disabled> Liberar e suspender acessos automaticamente conforme assinatura</label>
+<label><input type="checkbox" disabled> Publicar termos de uso, privacidade e política de cancelamento</label>
+<label><input type="checkbox" disabled> Testar compra, renovação, falha de pagamento e reembolso</label>
+</div></div>`;
+content.appendChild(page);
+const style=document.createElement('style');style.textContent=`
+.pe-sales-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:14px}
+.pe-sales-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0}
+.pe-sales-card h3{margin:5px 0;color:var(--navy)}
+.pe-sales-card p,.pe-sales-card li{font-size:13px;color:#59677d}
+.pe-sales-card ul{padding-left:18px;min-height:112px}
+.pe-sales-kicker{font-size:10px;letter-spacing:1.6px;font-weight:800;color:#9b7a36}
+.pe-sales-price{font-size:22px;font-weight:800;color:var(--navy);margin:9px 0}
+.pe-sales-featured{border:2px solid var(--gold);background:linear-gradient(180deg,#fffdf8,#fff)}
+.pe-sales-lower{grid-template-columns:1fr 1fr;margin:14px 0}
+.pe-sales-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pe-sales-row:last-of-type{border:0}
+.pe-sales-checks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pe-sales-checks label{font-size:13px;color:#526078}
+.pe-sales-checks input{margin-right:8px;accent-color:var(--gold)}
+@media(max-width:800px){.pe-sales-grid{grid-template-columns:1fr}.pe-sales-lower{grid-template-columns:1fr}.pe-sales-card ul{min-height:0}.pe-sales-checks{grid-template-columns:1fr}}
+`;document.head.appendChild(style);
+btn.addEventListener('click',()=>{document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.toggle('hidden',x!==page));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x===btn));window.scrollTo({top:0,behavior:'smooth'})});
+})();
