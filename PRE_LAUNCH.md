@@ -1,0 +1,66 @@
+# PORTELLA EVOLUTION 360 — Liberação comercial
+
+Este guia separa o que já está implementado do que precisa ser aprovado pelo titular antes de receber dinheiro de clientes.
+
+## Já implementado
+- Página pública de apresentação em `vendas.html`.
+- Cadastro/login por Supabase Auth, recuperação de senha, exportação de dados e exclusão de conta com reautenticação.
+- Consentimento de Termos/Privacidade e confirmação de maioridade no cadastro.
+- Tabelas de pedidos, catálogo de planos, permissões e registros de aceite com RLS.
+- Checkout InfinitePay no servidor, validação de pagamento via `payment_check`, ativação de acesso por prazo, tratamento de estorno/cancelamento e bloqueio visual dos módulos Premium.
+- Links de checkout configurados para pagamento único e expiração em 24 horas, desde que a API Key esteja configurada.
+
+## Configurações obrigatórias do titular
+
+### 1. Criar e guardar a API Key da InfinitePay
+1. Abra as Configurações do Checkout na conta InfinitePay que usa a InfiniteTag `@portellareis`.
+2. Crie uma API Key para a integração e confirme que pertence à mesma conta.
+3. No Supabase Dashboard do projeto, abra Edge Functions → Secrets.
+4. Cadastre o segredo com o nome exato `INFINITEPAY_API_KEY` e cole o valor da chave.
+5. Nunca envie essa chave pelo chat, WhatsApp, GitHub ou frontend.
+
+Sem esse segredo, o checkout recusa criar link. A chave é exigida para ativar `single_payment` e `valid_until`, impedindo links reutilizáveis sem expiração.
+
+### 2. Aprovar preço e duração
+A tabela `public.pe360_plan_catalog` tem os campos `amount_cents` e `duration_days`. Ambos permanecem nulos de propósito. O checkout só cria cobrança se os dois estiverem configurados.
+
+Não configure o plano Academia / Professor para venda: os recursos administrativos de academia ainda não estão completos.
+
+Depois da aprovação do titular, configurar somente o plano `athlete_premium` com:
+- preço em centavos (ex.: R$ 19,90 = 1990);
+- duração em dias (ex.: 30);
+- `active = true`.
+
+### 3. Completar dados comerciais e legais
+Preencher nos documentos `termos.html` e `privacidade.html`:
+- identificação do responsável pelo serviço;
+- CPF/CNPJ ou dados empresariais aplicáveis;
+- endereço físico e canal eletrônico de atendimento;
+- canal para solicitações de privacidade;
+- política de cancelamento, arrependimento, reembolso e prazo de suporte.
+
+Revisar os documentos com profissional habilitado antes de vender. A InfinitePay informa que o comprovante da venda online exibe identificação do vendedor e dados de contato.
+
+### 4. Validar configuração do Supabase Auth
+No painel Supabase, confirmar Site URL e Redirect URLs com o endereço publicado do GitHub Pages. Testar cadastro, confirmação de e-mail, login, recuperação e exclusão usando uma conta descartável.
+
+### 5. Testes antes de abrir vendas
+- Duas contas distintas e dois dispositivos: isolamento de dados, sincronização, exclusões e Social.
+- Exportação JSON e exclusão de uma conta descartável.
+- Foto de perfil, upload e remoção no bucket privado quando essa integração for concluída.
+- Checkout: criação do link, pagamento confirmado, ativação, expiração, estorno e revogação.
+- Conferir no painel InfinitePay o recebimento e os estornos.
+
+A InfinitePay não oferece sandbox para Checkout Integrado. O teste exige pagamento real (mínimo informado pela documentação: R$ 1,00). Não faça esse teste sem autorização explícita do titular.
+
+## Bloqueadores atuais
+- Preço e duração do Atleta Premium ainda não aprovados/configurados.
+- API Key InfinitePay ainda precisa ser cadastrada como segredo no Supabase.
+- Identificação legal e canal de atendimento ainda não informados.
+- Testes ponta a ponta com usuários reais ainda não executados.
+- A barreira Premium atual é aplicada na interface do app; não equivale a autorização server-side de todos os dados/recursos.
+- A sincronização genérica de listas ainda precisa de resolução de conflitos e validação com dois dispositivos.
+- IA Sensei ainda é local/determinística; não anunciar como IA conversacional.
+- O Social é parcial; comunidades, bloqueios, grupos e moderação administrativa ainda não estão concluídos.
+
+**Não abrir vendas até que todos os bloqueadores acima estejam resolvidos e os testes concluídos.**
