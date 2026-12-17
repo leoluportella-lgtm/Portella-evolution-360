@@ -26,6 +26,14 @@ jobs:
           enablement: true
       - name: Validar módulos principais
         run: node --check modules.js
+      - name: Validar Financeiro 360
+        run: node --check financeiro-360.js
+      - name: Validar sincronização em nuvem
+        run: node --check cloud-sync.js
+      - name: Validar central comercial
+        run: node --check comercial.js
+      - name: Validar layout e evolução
+        run: node --check layout.js && node --check evolution.js && node --check evolution-graphs.js
       - name: Validar módulos avançados
         run: node --check advanced.js
       - name: Validar Social do Tatame 360
