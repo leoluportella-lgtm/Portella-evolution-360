@@ -64,3 +64,13 @@ Executar com a conta principal apenas para leitura e uso normal. Para exclusão,
 ## Critério de aprovação
 
 A homologação só será considerada concluída depois de: (a) pipeline automatizado aprovado; (b) todos os testes manuais acima aprovados e registrados; (c) correção de todos os defeitos críticos/altos; (d) validação legal e operacional. A publicação no GitHub Pages, isoladamente, não equivale a aprovação funcional nem a autorização comercial.
+
+## Resultado automatizado mais recente — aprovado
+
+- GitHub Actions run: [50190100399](https://github.com/leoluportella-lgtm/Portella-evolution-360/actions/runs/50190100399)
+- Commit validado: `def100666b0bfc3964e02c35bdf1ae33e649b877`
+- Resultado: **success**.
+- Todos os módulos JavaScript, a suíte estática de homologação, a preparação do artefato e a publicação do GitHub Pages concluíram sem falha.
+- A suíte também compila o script inline do `index.html`, prevenindo que erro de sintaxe nesse trecho passe despercebido.
+- Permanecem pendentes os testes físicos e funcionais com sessões reais em celular, tablet e computador.
+
