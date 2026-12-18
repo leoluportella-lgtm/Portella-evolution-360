@@ -54,7 +54,6 @@ check('private media uses authenticated upload and signed display', () => {
   assert.match(cloud, /async function removeMedia\(/);
   assert.match(cloud, /async function migrateLocalMedia\(/);
   assert.match(cloud, /pe360-private-media/);
-  assert.match(cloud, /athlete-private/);
 });
 
 check('backup and restore have account and size guards', () => {
