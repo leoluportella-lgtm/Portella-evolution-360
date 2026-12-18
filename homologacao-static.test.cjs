@@ -1,0 +1,93 @@
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+
+const read = (file) => fs.readFileSync(file, 'utf8');
+const index = read('index.html');
+const sw = read('sw.js');
+const manifest = JSON.parse(read('manifest.webmanifest'));
+const cloud = read('cloud-sync.js');
+const modules = read('modules.js');
+const evolution = read('evolution.js');
+const social = read('social.js');
+
+function check(name, fn) {
+  try { fn(); process.stdout.write('PASS ' + name + '\\n'); }
+  catch (error) { process.stderr.write('FAIL ' + name + ': ' + error.message + '\\n'); process.exitCode = 1; }
+}
+
+check('PWA manifest is installable and standalone', () => {
+  assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.lang, 'pt-BR');
+  assert.ok(manifest.start_url && manifest.scope);
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
+  for (const icon of manifest.icons) assert.ok(fs.existsSync(icon.src), 'missing icon: ' + icon.src);
+});
+
+check('service worker is registered and updates clients', () => {
+  assert.match(index, /navigator\.serviceWorker\.register\(['"]\.\/sw\.js/);
+  assert.match(sw, /skipWaiting\(\)/);
+  assert.match(sw, /clients\.claim\(\)/);
+  assert.match(sw, /caches\.delete\(key\)/);
+});
+
+check('every local script loaded by index is present in the PWA cache', () => {
+  const refs = [...index.matchAll(/src=["']\.\/([^"']+\.js\?v=\d+)["']/g)].map(m => m[1]);
+  assert.ok(refs.length >= 8, 'expected the application modules to be loaded');
+  for (const ref of refs) {
+    const file = ref.split('?')[0];
+    assert.ok(fs.existsSync(file), 'missing script: ' + file);
+    assert.ok(sw.includes(ref), 'script version is missing from service-worker cache: ' + ref);
+  }
+});
+
+check('responsive layouts have mobile breakpoints', () => {
+  assert.match(index, /@media\s*\(max-width:\s*850px\)/);
+  assert.match(index, /@media\s*\(max-width:\s*480px\)/);
+  assert.match(modules, /@media\s*\(max-width:/);
+  assert.match(evolution, /@media\s*\(max-width:/);
+  assert.match(social, /@media\s*\(max-width:/);
+});
+
+check('private media uses authenticated upload and signed display', () => {
+  assert.match(cloud, /storage\.from\(mediaBucket\)\.upload\(/);
+  assert.match(cloud, /createSignedUrl\(/);
+  assert.match(cloud, /async function removeMedia\(/);
+  assert.match(cloud, /async function migrateLocalMedia\(/);
+  assert.match(cloud, /pe360-private-media/);
+  assert.match(cloud, /athlete-private/);
+});
+
+check('backup and restore have account and size guards', () => {
+  assert.match(cloud, /format_version:\s*2/);
+  assert.match(cloud, /exportOwnedMedia\(/);
+  assert.match(cloud, /backup\.account\?\.id\s*!==\s*uid/);
+  assert.match(cloud, /100\s*\*\s*1024\s*\*\s*1024/);
+  assert.match(cloud, /30\s*\*\s*1024\s*\*\s*1024/);
+  assert.match(cloud, /fetchAll/);
+});
+
+check('athlete and teacher photo controls remain present', () => {
+  assert.match(modules, /pe360_foto_perfil/);
+  assert.match(modules, /pe-profile-camera/);
+  assert.match(evolution, /pev-teacher-file/);
+  assert.match(evolution, /pe360_professor_profile/);
+});
+
+check('Social page is populated by the dedicated module', () => {
+  assert.match(index, /id=["']page-social["']/);
+  assert.match(social, /querySelector\(['"]#page-social['"]\)/);
+  assert.match(social, /root\.innerHTML\s*=/);
+  assert.match(social, /data-st-tab/);
+});
+
+check('no server-only payment or Supabase secret is embedded in browser files', () => {
+  const files = ['index.html', 'modules.js', 'advanced.js', 'cloud-sync.js', 'comercial.js',
+    'evolution.js', 'evolution-graphs.js', 'layout.js', 'social.js', 'social-cloud.js'];
+  for (const file of files) {
+    const source = read(file);
+    assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY|INFINITEPAY_API_KEY\s*[:=]\s*["'][^"']+["']/,
+      'possible server secret in ' + file);
+  }
+});
+
+if (process.exitCode) process.exit(process.exitCode);
