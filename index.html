@@ -30,7 +30,7 @@
 <section id="page-social" class="hidden"><div class="eyebrow">Conexão e espírito de equipe</div><div class="section-head"><h3>SOCIAL DO TATAME 360</h3></div><div class="panel"><h3>Comunidade do tatame</h3><p>O espaço social está reservado para mural da academia, publicações dos alunos, conquistas, avisos e interação da equipe.</p><div class="empty">Módulo em preparação. A publicação e a interação social entrarão após a estrutura de contas e sincronização.</div></div></section>
 </div></main></div>
 <script>
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];\nconst localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const load=(k)=>{try{const v=JSON.parse(localStorage.getItem('pe360_'+k)||'[]');return Array.isArray(v)?v.filter(x=>!x?.__pe360_deleted):v}catch{return []}};
 const save=(k,v)=>localStorage.setItem('pe360_'+k,JSON.stringify(v));
 function escapeHTML(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -39,7 +39,7 @@ $$('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.go)));
 function refresh(){
  const t=load('treinos'),m=load('tecnicas'),a=load('agenda');$('#stat-treinos').textContent=t.length;$('#stat-tecnicas').textContent=m.length;
- const month=new Date().toISOString().slice(0,7);$('#stat-presencas').textContent=t.filter(x=>x.data?.startsWith(month)).length;
+ const month=localDate().slice(0,7);$('#stat-presencas').textContent=t.filter(x=>x.data?.startsWith(month)).length;
  $('#stat-ultimo').textContent=t.length?new Date(t[0].data+'T12:00:00').toLocaleDateString('pt-BR'):'—';
  $('#recentes').innerHTML=t.length?t.slice(0,3).map(x=>'<div class="item"><strong>'+escapeHTML(x.data)+'</strong> · '+escapeHTML(x.modalidade)+'<div class="muted">'+escapeHTML(x.resumo||'Treino registrado')+'</div></div>').join(''):'Seus registros aparecerão aqui.';
  $('#lista-treinos').innerHTML=t.length?t.map((x,i)=>'<div class="item"><strong>'+escapeHTML(new Date(x.data+'T12:00:00').toLocaleDateString('pt-BR'))+'</strong><span class="tag">'+escapeHTML(x.modalidade)+'</span><div>'+escapeHTML(x.resumo||'Treino registrado')+'</div><small class="muted">Professor: '+escapeHTML(x.professor||'Não informado')+' · '+escapeHTML(x.sensacao)+'</small><div><button class="secondary" data-del="treinos" data-i="'+i+'">Excluir</button></div></div>').join(''):'Nenhum treino registrado ainda.';
@@ -51,7 +51,7 @@ function form(id,key,mapper){$(id).addEventListener('submit',e=>{e.preventDefaul
 form('#form-treino','treinos',d=>({...d,criado:new Date().toISOString()}));
 form('#form-tecnica','tecnicas',d=>({...d,criado:new Date().toISOString()}));
 form('#form-agenda','agenda',d=>({...d,criado:new Date().toISOString()}));
-const today=new Date().toISOString().slice(0,10);document.querySelectorAll('input[type=date]').forEach(x=>x.value=today);
+const today=localDate();document.querySelectorAll('input[type=date]').forEach(x=>x.value=today);
 refresh();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA indisponível:', err)));
 </script><script src="./modules.js?v=10"></script><script src="./advanced.js?v=4"></script><script src="./evolution-graphs.js?v=7"></script><script src="./social.js?v=4"></script><script src="./evolution.js?v=13"></script><script src="./comercial.js?v=4"></script><script src="./layout.js?v=4"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script><script src="./cloud-sync.js?v=38"></script><script src="./social-cloud.js?v=5"></script><script src="./pendencias.js?v=24"></script></body></html>
