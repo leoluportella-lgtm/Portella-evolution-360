@@ -1,0 +1,66 @@
+# Homologação — PORTELLA EVOLUTION 360
+
+Atualizado em 18/12/2026 (UTC). Este documento distingue validação automatizada, verificações de infraestrutura e testes que exigem aparelhos/sessões reais.
+
+## Resultado atual
+
+**Estado: homologação técnica parcial; homologação funcional em dispositivos ainda pendente.**
+
+A publicação mais recente anterior a esta rodada foi concluída com sucesso. A partir desta atualização, o pipeline também executa verificações estáticas específicas para PWA, módulos, mídia privada, backup/restauração e ausência de segredos de servidor no frontend.
+
+## Verificações técnicas realizadas
+
+- Projeto Supabase PORTELLA EVOLUTION 360 ativo e saudável, PostgreSQL 17.12.
+- Tabelas expostas no schema public com RLS habilitado.
+- Buckets `athlete-private` e `pe360-private-media` privados, limite de 10 MiB por arquivo e MIME permitidos.
+- Políticas do Storage restringem leitura, upload, atualização e exclusão à pasta cujo primeiro segmento é o UUID do usuário autenticado.
+- Edge Functions `infinitepay-checkout`, `infinitepay-webhook` e `delete-account` estão ativas.
+- Catálogo comercial: dois planos inativos; zero pedidos, zero entitlements e zero vínculos de academia no banco no momento da verificação. Nenhuma cobrança foi criada.
+- Proteção de dados Premium aplicada por RLS na tabela dedicada; validações transacionais anteriores confirmaram bloqueio sem entitlement válido e entre contas.
+- Backup/exportação paginada, restauração vinculada à mesma conta e cópia de mídia privada estão implementados no código; ainda não homologados ponta a ponta no navegador.
+- Fotos de atleta e professor usam tokens de caminho privado e URLs assinadas temporárias; ciclo completo de mídia ainda depende de teste real.
+- Convites e aceite de academia usam funções RPC validadas.
+
+## Correção de segurança aplicada nesta rodada
+
+A tabela `pe360_academy_memberships` permitia escrita direta pelo cliente além das funções oficiais. Foram removidas as políticas de INSERT, UPDATE e DELETE e revogados esses privilégios para `anon` e `authenticated`.
+
+Resultado verificado:
+- SELECT autenticado: permitido.
+- INSERT/UPDATE/DELETE diretos: sem privilégio.
+- RPC de convidar, aceitar, recusar e revogar: EXECUTE permitido para authenticated.
+- As funções privadas SECURITY DEFINER continuam sendo o único caminho de alteração e validam titularidade, estado do convite e entitlement Academia.
+
+## Avisos identificados
+
+- O diagnóstico de segurança ainda aponta proteção contra senhas vazadas desativada. O projeto está no plano Free; não fazer upgrade nem gerar custo sem autorização. A senha mínima e as regras de complexidade já configuradas não substituem essa proteção.
+- O aviso de RLS sem políticas em `pe360_plan_catalog` é intencional: o catálogo permanece fechado para acesso direto do navegador.
+- Índices sem uso são informativos em um projeto recém-criado e com pouco tráfego; não removê-los apenas para zerar o aviso.
+
+## Testes manuais obrigatórios
+
+Executar com a conta principal apenas para leitura e uso normal. Para exclusão, convites, troca de contas e cenários Premium, usar contas descartáveis. Nunca excluir a conta principal.
+
+1. Android (celular): abrir o app, atualizar, fechar e reabrir; confirmar que não fica preso em versão antiga do cache.
+2. Tablet Android: instalar como PWA, abrir em modo independente, navegar em todas as abas e conferir rolagem, menus e formulários.
+3. Computador: conferir layout, navegação, formulários e leitura dos gráficos.
+4. Autenticação: cadastro descartável, confirmação de e-mail, login, recuperação de senha e saída segura.
+5. Registros e sincronização: criar treino, técnica e compromisso em um dispositivo; abrir em outro com a mesma conta; editar e excluir e conferir a propagação.
+6. Fotos: carregar, substituir e remover foto do atleta e do professor; atualizar página, sair/entrar e conferir em outro dispositivo.
+7. Backup: exportar JSON com mídia, conferir arquivo baixado; restaurar somente na mesma conta descartável; verificar registros e fotos sem apagar dados já existentes.
+8. Isolamento: entrar com uma segunda conta no mesmo navegador e confirmar que o cache da conta anterior não é misturado.
+9. Academia: com contas descartáveis e entitlement Academia de teste, convidar, aceitar, recusar e revogar; confirmar que usuário sem plano não consegue convidar e que não há alteração direta de vínculo.
+10. Premium: testar conta Free, entitlement ativo, expirado e outra conta; validar bloqueio na interface e no banco.
+11. Datas e acessibilidade: conferir datas locais no Brasil, teclado, foco, contraste, mensagens de erro e tamanho dos controles.
+
+## Bloqueadores comerciais
+
+- Não ativar os planos nem abrir vendas.
+- Não criar link de checkout nem realizar pagamento ou estorno real sem autorização expressa.
+- A presença do segredo `INFINITEPAY_API_KEY` no Supabase não comprova que o valor seja válido; não ler nem compartilhar o segredo.
+- Completar identificação do responsável, CPF/CNPJ aplicável, endereço de notificação, suporte, canal LGPD e regras de cancelamento/reembolso; submeter documentos à revisão jurídica.
+- Produto permanece restrito a maiores de 18 anos até que salvaguardas e consentimento do responsável por menores estejam concluídos.
+
+## Critério de aprovação
+
+A homologação só será considerada concluída depois de: (a) pipeline automatizado aprovado; (b) todos os testes manuais acima aprovados e registrados; (c) correção de todos os defeitos críticos/altos; (d) validação legal e operacional. A publicação no GitHub Pages, isoladamente, não equivale a aprovação funcional nem a autorização comercial.
