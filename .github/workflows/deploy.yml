@@ -42,6 +42,8 @@ jobs:
         run: node --check pendencias.js
       - name: Validar todos os arquivos JavaScript
         run: for file in *.js; do node --check "$file"; done
+      - name: Executar homologação estática PWA, mídia e segurança
+        run: node homologacao-static.test.cjs
       - name: Preparar arquivos do site
         uses: actions/upload-pages-artifact@v3
         with:
