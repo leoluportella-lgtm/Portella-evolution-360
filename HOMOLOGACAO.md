@@ -74,3 +74,33 @@ A homologação só será considerada concluída depois de: (a) pipeline automat
 - A suíte também compila o script inline do `index.html`, prevenindo que erro de sintaxe nesse trecho passe despercebido.
 - Permanecem pendentes os testes físicos e funcionais com sessões reais em celular, tablet e computador.
 
+
+
+## Força-tarefa turbo — atualização 18/12/2026
+
+### Correções entregues nesta rodada
+- O registro do Service Worker em `index.html` agora usa `sw.js?v=87`, alinhado ao cache `portella-evolution-360-v87` de `sw.js`.
+- O texto do perfil foi corrigido para descrever o armazenamento privado da foto na conta conectada e a preservação da cópia local quando offline.
+- A suíte automatizada agora verifica a igualdade entre a versão do script do Service Worker e a versão do cache, evitando regressão silenciosa.
+- O posicionamento da faixa e dos graus acima do nome completo foi conferido no código; a foto principal do perfil permanece no resumo cadastral.
+
+### Resultado automatizado
+- Commit: `55ed3a60e4eadc42876b92cc90834c4067c3fc90`.
+- GitHub Actions: [50270333664](https://github.com/leoluportella-lgtm/Portella-evolution-360/actions/runs/50270333664) — **success**.
+- Validações de sintaxe, suíte estática PWA/mídia/segurança, preparação do artefato e publicação do GitHub Pages concluídas com sucesso.
+
+### Rechecagem de infraestrutura e segurança
+- Supabase PORTELLA EVOLUTION 360: `ACTIVE_HEALTHY`, região `sa-east-1`, PostgreSQL 17.12.
+- Edge Functions de checkout, webhook e exclusão de conta ativas; checkout exige plano ativo no catálogo e API Key no servidor, e o webhook confere a transação independentemente antes de conceder ou revogar entitlement.
+- Catálogo permanece intencionalmente fechado: Atleta Premium inativo (R$ 19,90 / 30 dias) e Academia/Professor inativo; zero pedidos e zero entitlements no banco no momento da checagem. Nenhuma cobrança foi criada.
+- RLS confirmado nas tabelas de dados, Premium, perfis, pagamentos e vínculos de academia. Escrita direta em vínculos de academia está revogada e as mudanças passam pelas RPCs validadas.
+- Diagnóstico atual: um aviso de segurança sobre proteção contra senhas vazadas desativada; o aviso de catálogo sem política RLS é intencional e os índices sem uso são informativos em banco recém-criado.
+
+### Pendências que não podem ser homologadas apenas pelo código
+- Ativar proteção contra senhas vazadas nas configurações de Auth do Supabase, se disponível no plano atual; não fazer upgrade nem gerar custo sem autorização.
+- Testes reais com conta autenticada e dois dispositivos: login, recuperação, sincronização, edição concorrente, exclusões, fotos, backup/restauração e isolamento de contas.
+- Testes com contas descartáveis para Free/Premium, expiração, acesso direto às tabelas, convites e exclusão de conta.
+- Confirmar no painel InfinitePay que a API Key cadastrada é válida e realizar pagamento/estorno de teste somente com autorização expressa do titular.
+- Receber identificação legal, canal de suporte e canal LGPD; concluir retenção, cancelamento/reembolso e revisão jurídica.
+
+**Status após esta rodada: publicação e verificações automatizadas aprovadas; uso pessoal assistido pode ser iniciado com cautela, mas a homologação completa e a abertura comercial continuam bloqueadas até os testes e dependências acima.**
