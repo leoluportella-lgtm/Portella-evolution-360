@@ -7,12 +7,10 @@
 (function(){
   try {
     var touch = (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window);
-    var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-    var mobileOS = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-    if (touch && (mobileOS || coarse)) {
+    if (touch) {
       document.documentElement.classList.add('pe-mobile-device');
       var viewport = document.querySelector('meta[name="viewport"]');
-      if (viewport) viewport.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
+      if (viewport) viewport.setAttribute('content','width=device-width, initial-scale=1, viewport-fit=cover');
     }
   } catch (_) {}
 })();
