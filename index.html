@@ -95,6 +95,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!pe360Refreshing) { pe360Refreshing = true; window.location.reload(); }
   });
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=88',{updateViaCache:'none'}).then(reg => reg.update()).catch(err => console.warn('PWA indisponível:', err)));
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=89',{updateViaCache:'none'}).then(reg => reg.update()).catch(err => console.warn('PWA indisponível:', err)));
 }
-</script><script src="./modules.js?v=12"></script><script src="./advanced.js?v=4"></script><script src="./evolution-graphs.js?v=7"></script><script src="./social.js?v=4"></script><script src="./evolution.js?v=13"></script><script src="./comercial.js?v=4"></script><script src="./layout.js?v=5"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script><script src="./cloud-sync.js?v=38"></script><script src="./social-cloud.js?v=5"></script><script src="./pendencias.js?v=25"></script></body></html>
+</script><script src="./modules.js?v=12"></script><script src="./advanced.js?v=4"></script><script src="./evolution-graphs.js?v=7"></script><script src="./social.js?v=4"></script><script src="./evolution.js?v=13"></script><script src="./comercial.js?v=5"></script><script src="./layout.js?v=5"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script><script src="./cloud-sync.js?v=39"></script><script src="./social-cloud.js?v=5"></script><script src="./pendencias.js?v=25"></script></body></html>
