@@ -105,4 +105,5 @@ check('calendar defaults and month counters use device local date', () => {
   assert.match(index, /const today=localDate\(\)/);
   assert.doesNotMatch(index, /new Date\(\)\.toISOString\(\)\.slice\(0,[107]\)/);
 });
-\nif (process.exitCode) process.exit(process.exitCode);
+
+if (process.exitCode) process.exit(process.exitCode);
