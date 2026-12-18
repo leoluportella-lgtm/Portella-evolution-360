@@ -98,4 +98,11 @@ check('academy membership writes are restricted to validated RPCs', () => {
   assert.match(academyMigration, /grant select .*to authenticated/i);
 });
 
-if (process.exitCode) process.exit(process.exitCode);
+
+check('calendar defaults and month counters use device local date', () => {
+  assert.match(index, /const localDate=\(\)=>/);
+  assert.match(index, /const month=localDate\(\)\.slice\(0,7\)/);
+  assert.match(index, /const today=localDate\(\)/);
+  assert.doesNotMatch(index, /new Date\(\)\.toISOString\(\)\.slice\(0,[107]\)/);
+});
+\nif (process.exitCode) process.exit(process.exitCode);
