@@ -30,7 +30,8 @@
 <section id="page-social" class="hidden"><div class="eyebrow">Conexão e espírito de equipe</div><div class="section-head"><h3>SOCIAL DO TATAME 360</h3></div><div class="panel"><h3>Comunidade do tatame</h3><p>O espaço social está reservado para mural da academia, publicações dos alunos, conquistas, avisos e interação da equipe.</p><div class="empty">Módulo em preparação. A publicação e a interação social entrarão após a estrutura de contas e sincronização.</div></div></section>
 </div></main></div>
 <script>
-const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];\nconst localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const load=(k)=>{try{const v=JSON.parse(localStorage.getItem('pe360_'+k)||'[]');return Array.isArray(v)?v.filter(x=>!x?.__pe360_deleted):v}catch{return []}};
 const save=(k,v)=>localStorage.setItem('pe360_'+k,JSON.stringify(v));
 function escapeHTML(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
