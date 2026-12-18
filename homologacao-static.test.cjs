@@ -90,4 +90,13 @@ check('no server-only payment or Supabase secret is embedded in browser files', 
   }
 });
 
+
+const academyMigration = read('supabase/migrations/20261218001000_restrict_academy_membership_mutations_to_rpc.sql');
+check('academy membership writes are restricted to validated RPCs', () => {
+  assert.match(academyMigration, /drop policy if exists .*invite athletes/i);
+  assert.match(academyMigration, /drop policy if exists .*manage memberships/i);
+  assert.match(academyMigration, /revoke insert, update, delete .*from anon, authenticated/i);
+  assert.match(academyMigration, /grant select .*to authenticated/i);
+});
+
 if (process.exitCode) process.exit(process.exitCode);
