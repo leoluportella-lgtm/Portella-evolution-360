@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 const read = (file) => fs.readFileSync(file, 'utf8');
@@ -14,6 +15,12 @@ function check(name, fn) {
   try { fn(); process.stdout.write('PASS ' + name + '\\n'); }
   catch (error) { process.stderr.write('FAIL ' + name + ': ' + error.message + '\\n'); process.exitCode = 1; }
 }
+
+check('inline application script parses before publication', () => {
+  const match = index.match(/<script>([\\s\\S]*?)<\\/script>/);
+  assert.ok(match, 'main inline script is missing');
+  new vm.Script(match[1], { filename: 'index.html:inline-script' });
+});
 
 check('PWA manifest is installable and standalone', () => {
   assert.equal(manifest.display, 'standalone');
