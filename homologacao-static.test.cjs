@@ -78,9 +78,9 @@ check('backup and restore have account and size guards', () => {
 });
 
 check('small profile-header photo is removed while the main photo editor remains', () => {
-  assert.doesNotMatch(modules, /photoMarkup\\(photo,'pe-profile-photo-summary'/);
+  assert.doesNotMatch(modules, /photoMarkup\(photo,'pe-profile-photo-summary'/);
   assert.match(modules, /pe-photo-preview/);
-  assert.match(modules, /pe-profile-belt-top[\\s\\S]*?pe-profile-rank-label[\\s\\S]*?pe-profile-full-name/);
+  assert.match(modules, /pe-profile-belt-top[\s\S]*?pe-profile-rank-label[\s\S]*?pe-profile-full-name/);
 });
 
 check('athlete and teacher photo controls remain present', () => {
