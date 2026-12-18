@@ -17,9 +17,10 @@ function check(name, fn) {
 }
 
 check('inline application script parses before publication', () => {
-  const match = index.match(/<script>([\\s\\S]*?)<\\/script>/);
-  assert.ok(match, 'main inline script is missing');
-  new vm.Script(match[1], { filename: 'index.html:inline-script' });
+  const open = index.indexOf('<script>');
+  const close = index.indexOf('</script>', open);
+  assert.ok(open >= 0 && close > open, 'main inline script is missing');
+  new vm.Script(index.slice(open + 8, close), { filename: 'index.html:inline-script' });
 });
 
 check('PWA manifest is installable and standalone', () => {
