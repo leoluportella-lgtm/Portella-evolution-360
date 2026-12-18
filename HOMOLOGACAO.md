@@ -104,3 +104,11 @@ A homologação só será considerada concluída depois de: (a) pipeline automat
 - Receber identificação legal, canal de suporte e canal LGPD; concluir retenção, cancelamento/reembolso e revisão jurídica.
 
 **Status após esta rodada: publicação e verificações automatizadas aprovadas; uso pessoal assistido pode ser iniciado com cautela, mas a homologação completa e a abertura comercial continuam bloqueadas até os testes e dependências acima.**
+
+
+## Auditoria de encerramento — 18/12/2026
+- Rechecagem ao vivo: GitHub Actions run `50270448135` concluído com `success`; Supabase `ACTIVE_HEALTHY`; avisos Security Advisor: proteção contra senhas vazadas desativada (WARN) e catálogo sem política RLS (INFO, intencional por acesso via Edge Functions); 11 índices sem uso (INFO, banco recém-criado, sem remoção automática).
+- Correção adicional encontrada nesta auditoria: o resumo do perfil ainda injetava a foto pequena acima da faixa. Removida somente essa miniatura; o editor/preview da foto principal permanece. Faixa e graus continuam antes do nome completo.
+- Cache atualizado para v88 e `modules.js?v=12`; novo teste automatizado verifica a remoção da miniatura e preservação do editor de foto.
+- A nova execução de CI/publicação deve concluir antes de declarar esta correção publicada.
+- Bloqueios externos permanecem: testes físicos com conta real em dois dispositivos, confirmação de segredo InfinitePay e transação autorizada, identificação/canais legais do titular, e recurso Supabase Pro para proteção nativa contra senhas vazadas.
