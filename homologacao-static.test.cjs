@@ -77,6 +77,12 @@ check('backup and restore have account and size guards', () => {
   assert.match(cloud, /fetchAll/);
 });
 
+check('small profile-header photo is removed while the main photo editor remains', () => {
+  assert.doesNotMatch(modules, /photoMarkup\\(photo,'pe-profile-photo-summary'/);
+  assert.match(modules, /pe-photo-preview/);
+  assert.match(modules, /pe-profile-belt-top[\\s\\S]*?pe-profile-rank-label[\\s\\S]*?pe-profile-full-name/);
+});
+
 check('athlete and teacher photo controls remain present', () => {
   assert.match(modules, /pe360_foto_perfil/);
   assert.match(modules, /pe-profile-camera/);
