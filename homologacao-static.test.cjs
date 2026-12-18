@@ -36,8 +36,8 @@ check('service worker is registered and updates clients', () => {
   assert.match(sw, /skipWaiting\(\)/);
   assert.match(sw, /clients\.claim\(\)/);
   assert.match(sw, /caches\.delete\(key\)/);
-  const registeredVersion = index.match(/serviceWorker\\.register\\(['\"]\\.\\/sw\\.js\\?v=(\\d+)/)?.[1];
-  const cacheVersion = sw.match(/portella-evolution-360-v(\\d+)/)?.[1];
+  const registeredVersion = index.match(/serviceWorker\.register\(['"]\.\/sw\.js\?v=(\d+)/)?.[1];
+  const cacheVersion = sw.match(/portella-evolution-360-v(\d+)/)?.[1];
   assert.ok(registeredVersion && cacheVersion, 'service worker versions must be declared');
   assert.equal(registeredVersion, cacheVersion, 'service worker URL and cache version must match');
 });
