@@ -112,3 +112,34 @@ A homologação só será considerada concluída depois de: (a) pipeline automat
 - Cache atualizado para v88 e `modules.js?v=12`; novo teste automatizado verifica a remoção da miniatura e preservação do editor de foto.
 - A nova execução de CI/publicação deve concluir antes de declarar esta correção publicada.
 - Bloqueios externos permanecem: testes físicos com conta real em dois dispositivos, confirmação de segredo InfinitePay e transação autorizada, identificação/canais legais do titular, e recurso Supabase Pro para proteção nativa contra senhas vazadas.
+
+
+## Certificação da força-tarefa — fechamento da rodada de código — 18/12/2026
+
+### Evidência final de publicação
+- Commit final de código/testes: `acbd4a6cf293306550aa4390609f145126b2c76d`.
+- GitHub Actions: [run 50274900431](https://github.com/leoluportella-lgtm/Portella-evolution-360/actions/runs/50274900431) — **success**.
+- Resultado: todos os módulos validados, JavaScript verificado, homologação estática PWA/mídia/segurança aprovada, artefato preparado e GitHub Pages publicado.
+
+### Correção adicional aplicada nesta auditoria
+- Removida a miniatura de foto do resumo do perfil do atleta; o preview/edição da foto principal continua disponível.
+- Faixa, categoria e graus permanecem acima do nome completo.
+- Cache PWA atualizado para `portella-evolution-360-v88`; referência do módulo para `modules.js?v=12`.
+- Teste automatizado adicionado para detectar retorno da miniatura e garantir que o editor da foto principal permaneça.
+
+### Estado do Supabase na última verificação
+- Projeto `ACTIVE_HEALTHY`; organização no plano Free.
+- RLS habilitado nas 13 tabelas públicas; buckets de mídia privados com limite de 10 MB e políticas por proprietário.
+- Edge Functions de checkout, webhook e exclusão de conta ativas.
+- Catálogo Premium e Academia/Professor inativos; zero pedidos e zero entitlements. Nenhuma cobrança foi gerada.
+- Security Advisor: aviso WARN de proteção contra senhas vazadas desativada (recurso Supabase Pro+); aviso INFO de catálogo sem política RLS é intencional porque o catálogo é consultado no backend; 11 índices sem uso são INFO e não devem ser removidos antes de existir carga real.
+
+### Itens que continuam dependendo do titular ou de homologação manual
+- Teste autenticado com a conta do titular em celular e segundo dispositivo; confirmar sincronização, edição concorrente, exclusões e fotos.
+- Testar exportação e restauração com conta descartável; não foi feito sobre os dados reais do titular.
+- Testar planos Free/Premium, expiração e acesso negado sem entitlement usando contas descartáveis.
+- Validar chave privada InfinitePay no ambiente e executar pagamento/estorno de teste somente com autorização expressa. Nenhum segredo foi lido, alterado ou exposto nesta auditoria.
+- Informar dados legais e canais oficiais para completar Termos/Privacidade; revisar regras de cancelamento e reembolso antes de vendas.
+- Decidir se deseja migrar o Supabase para Pro para habilitar a proteção nativa contra senhas vazadas. Não foi feito upgrade nem criado custo.
+
+**Conclusão:** força-tarefa de código e publicação concluída e aprovada. A homologação operacional completa e a liberação comercial permanecem condicionadas aos testes reais e às ações do titular acima. Não declarar o sistema 100% pronto para venda antes dessas etapas.
