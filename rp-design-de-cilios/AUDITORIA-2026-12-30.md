@@ -1,0 +1,56 @@
+# RP Design de Cílios — Auditoria e Homologação
+Data: 30/12/2026
+
+## Publicação
+- URL: https://leoluportella-lgtm.github.io/Portella-evolution-360/rp-design-de-cilios/
+- Repositório: leoluportella-lgtm/Portella-evolution-360
+- Backend Supabase: kgcqnaxqrmljvsjjqhtb (sa-east-1)
+- Workflow GitHub Pages #476: concluído com sucesso.
+- Edge Function rp-owner-login: ACTIVE v1; PIN validado no servidor.
+- Edge Function rp-design-de-cilios: ACTIVE v16 (endpoint legado/redirecionador).
+
+## Correções entregues
+- Removido handler de configuração inicial que apontava para botão inexistente.
+- Edição de serviços com formulário inline e validação.
+- Edição de detalhes do atendimento: valor combinado, observação da cliente e nota profissional.
+- Financeiro mostra valores pendentes por atendimento, abatendo recebimentos já registrados.
+- Galeria aceita foto do aparelho: redimensiona para até 1200 px e converte para WebP; limite 1,5 MB; também aceita URL HTTPS.
+- RPCs protegidas por token para editar atendimento e publicar foto.
+- Login profissional usa Edge Function com limite de tentativas por hash de IP (bloqueio temporário após 8 falhas).
+- RPC de login não aceita mais chamadas pelo papel anon.
+- Retrato original da Rebeca continua incorporado no cabeçalho; navegador confirmou imagem carregada.
+
+## Testes executados
+- JavaScript: sintaxe válida.
+- Workflow #476: validação de módulos, homologação estática PWA/mídia/segurança e publicação passaram.
+- Página publicada: HTTP 200.
+- Perfil público, serviços e galeria: HTTP 200.
+- Manifesto PWA e service worker: HTTP 200.
+- Teste móvel 390 px: documento 375 px; sem overflow horizontal.
+- Browser smoke test: nenhum erro JavaScript.
+- PIN de teste inválido retornou 401; RPC de login direto como anon também foi negado (401); perfil público permaneceu disponível.
+- Migração SQL de edição de atendimento e upload de galeria aplicada.
+
+## Estado real dos dados comerciais
+No momento da auditoria: 0 serviços, 0 dias de expediente, 0 agendamentos e 0 fotos na galeria. Não foram criados dados fictícios.
+A Rebeca deve cadastrar no painel serviços, duração, preço se definido, WhatsApp e expediente. Isso é configuração de negócio, não defeito técnico.
+
+## Pendências externas / limitações
+1. Login válido e teste operacional completo no Android: requer a própria Rebeca inserir o PIN no aparelho dela; não usamos nem expusemos credenciais pessoais.
+2. Web Push em segundo plano: o service worker já recebe eventos push, mas falta provisionar a chave VAPID privada de forma segura e configurar o disparo server-side. Até isso existir, alertas dependem do painel aberto e da permissão do navegador.
+3. Homologação de reserva real: requer serviço e expediente reais cadastrados; nenhum agendamento foi criado durante a auditoria.
+4. Teste de foto real: interface e RPC implementados, mas nenhuma foto de trabalho foi publicada sem aprovação da profissional.
+
+## Segurança
+- PIN armazenado com bcrypt.
+- Sessões usam tokens aleatórios, guardados como hash e com expiração.
+- Logout revoga a sessão.
+- RPCs de gestão verificam token de sessão.
+- RPC de login restrita a service_role e acessível ao cliente somente pelo endpoint Edge com rate limit.
+- Avisos SECURITY DEFINER restantes decorrem de RPCs públicas intencionais (perfil/serviços/horários e solicitação de reserva) e operações administrativas protegidas por token. Não revogar anon em bloco: isso quebraria agendamento e painel.
+
+## Política do produto
+- Não criar preço, expediente, serviço, foto ou reserva fictícios.
+- Sem gateway de pagamento, cobranças automáticas ou serviços pagos.
+- Rebeca é a única profissional do aplicativo.
+- Serviço divulgado: tufinhos de cílios.
