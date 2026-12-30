@@ -78,3 +78,15 @@ A Rebeca deve cadastrar no painel serviços, duração, preço se definido, What
 - A página e o novo script foram buscados externamente após a publicação e o conteúdo retornado mostrou apenas agendamento, acompanhamento e Atlas, sem abas, seletor de serviço ou seletor de horário.
 - GitHub Actions run #550: publicação concluída com sucesso; validações JavaScript e homologação estática concluídas. Foi adicionada validação `node --check rp-design-de-cilios/cliente-app.js` ao workflow para impedir regressão de sintaxe no script público.
 - Ainda pendente: teste operacional ponta a ponta com uma solicitação real controlada e confirmação de que o registro aparece no painel profissional e a Rebeca recebe alerta. O sistema usa o mesmo backend; notificação em segundo plano depende das permissões/configuração do navegador e não foi comprovada neste deploy.
+
+
+## Correção de agenda e biblioteca — 30/12/2026
+- Migração appointment_archive_and_soft_delete aplicada ao Supabase kgcqnaxqrmljvsjjqhtb: adicionada coluna appointments.deleted_at e RPC rp_owner_delete_appointment, protegida por token de sessão profissional. A exclusão pela interface é lógica: retira o agendamento da agenda e preserva o registro e vínculos financeiros para auditoria.
+- RPC rp_owner_dashboard atualizada: a agenda inicial retorna somente agendamentos não excluídos com status pendente ou confirmado; atendimentos concluídos são retornados separadamente em completed_appointments; cancelados, expirados e não comparecimentos em cancelled_appointments.
+- Consulta da área da cliente atualizada para não exibir agendamentos excluídos.
+- Painel profissional recebeu botão Excluir com confirmação e nova aba Biblioteca, separando serviços realizados dos cancelados/expirados.
+- A função de atualização de status foi verificada: faz cast explícito para public.appointment_status, corrigindo o erro de tipo observado na captura de tela.
+- Alerta de novo pedido atualizado para falar “Cílios! Cílios! Novo agendamento!” usando voz pt-BR disponível no navegador, com fallback para sinal sonoro.
+- Commits de código: app.js 7e12a97882449afaed718213aff716f98c623857, index.html 231b621bc96ac1cd76ba2e038d30daabe3edcc80, voz 93db2e178400556bcebf05e3d2d9ddcd35b26902.
+- Validação confirmada no banco: coluna deleted_at existe e as RPCs de dashboard, atualização e exclusão estão presentes.
+- Pendente de homologação: teste real no painel autenticado para concluir, cancelar e excluir; confirmar que a agenda inicial atualiza e que os registros aparecem na Biblioteca. Não foram alterados ou apagados os dois registros existentes.
