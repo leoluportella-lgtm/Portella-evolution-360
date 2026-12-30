@@ -54,3 +54,15 @@ A Rebeca deve cadastrar no painel serviços, duração, preço se definido, What
 - Sem gateway de pagamento, cobranças automáticas ou serviços pagos.
 - Rebeca é a única profissional do aplicativo.
 - Serviço divulgado: tufinhos de cílios.
+
+
+## Atualização após separação do acesso da cliente — 30/12/2026
+- Criada a rota pública exclusiva para clientes: https://leoluportella-lgtm.github.io/Portella-evolution-360/rp-design-de-cilios/cliente.html
+- A página de cliente reutiliza os mesmos componentes de agendamento, consulta de pedido, galeria e contato, mas oculta completamente a seção profissional, o painel administrativo e o cartão/QR de divulgação interna.
+- A rota profissional original permanece inalterada: https://leoluportella-lgtm.github.io/Portella-evolution-360/rp-design-de-cilios/
+- Commit da nova rota: 553bd5966b94f37ec6a9fd9341633e3d7b32d712.
+- GitHub Actions workflow #542: concluído com sucesso.
+- Verificação direta do banco após a atualização: 1 serviço ativo (Aplicação de tufinhos, 60 min), 7 dias habilitados, agendamentos ativos no histórico: 1 pendente, agendamentos aceitos: true; galeria publicada: 0 fotos.
+- A consulta de disponibilidade para 31/12/2026 retornou horários disponíveis. Um pedido pendente antigo tinha retenção temporária já expirada; não foi criado nem alterado nenhum agendamento durante esta verificação.
+- Próximo teste manual: abrir a rota cliente no celular e confirmar que não aparece “Área profissional” nem “Entrar no painel”; depois verificar se serviço e horários carregam. Não finalizar uma solicitação real sem autorização.
+- Limitação: o endpoint de publicação está ativo, mas a verificação HTTP externa do Pages ainda não pôde ser concluída nesta sessão; o workflow do Pages, entretanto, terminou com sucesso.
