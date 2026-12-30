@@ -2,7 +2,7 @@
 const SB="https://kgcqnaxqrmljvsjjqhtb.supabase.co", KEY="sb_publishable_rJFgg_SWm5D_kMJuucmO-w_M9_Hs_34";
 let studioId=null,whatsapp=null,selectedSlot=null,selectedLengths=new Set(),session=localStorage.getItem("rp_session")||"",dashboard=null;
 const $=id=>document.getElementById(id);
-const rpPrivatePanel=new URLSearchParams(location.search).get("painel")==="rebeca";const rpProfessionalEntry=document.querySelector(".rp-professional-entry");if(rpProfessionalEntry)rpProfessionalEntry.classList.toggle("hidden",!rpPrivatePanel);
+const rpProfessionalEntry=document.querySelector(".rp-professional-entry");if(rpProfessionalEntry)rpProfessionalEntry.classList.remove("hidden");
 async function rpc(name,args){const r=await fetch(SB+"/rest/v1/rpc/"+name,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify(args||{})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.details||"Não foi possível concluir.");return j}
 function notice(id,msg){$(id).textContent=msg;$(id).classList.remove("hidden")}
 function brDate(d){return d.toLocaleDateString("pt-BR")}
