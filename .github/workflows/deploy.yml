@@ -34,6 +34,8 @@ jobs:
         run: node --check comercial.js
       - name: Validar JavaScript do RP Design de Cílios
         run: node --check rp-design-de-cilios/app.js
+      - name: Validar JavaScript do painel da cliente
+        run: node --check rp-design-de-cilios/cliente-app.js
       - name: Validar layout e evolução
         run: node --check layout.js && node --check evolution.js && node --check evolution-graphs.js
       - name: Validar módulos avançados
