@@ -27,3 +27,14 @@
 - A função `rp_owner_setup` consome o código de ativação de uso único, grava o PIN e cria uma sessão temporária. O código original não pode ser recuperado em texto, pois somente seu hash está armazenado.
 - **Conclusão confirmada:** o primeiro cadastro nunca foi concluído. A palavra-chave digitada não pode ser validada porque ainda não existe hash de palavra-chave cadastrado. É necessário usar o código de ativação pendente para concluir o primeiro cadastro ou, se o código anterior não estiver disponível, autorizar a emissão de um novo código que substituirá o anterior.
 - **Próximo bloqueio real:** confirmar se o responsável ainda possui o código de ativação original. Não tentar adivinhar, não revelar hashes e não desativar a autenticação.
+
+
+## RP-AUTH-002 — Simplificação para palavra-chave única
+- **Data:** 2026-12-30
+- **Decisão aprovada pelo responsável:** acesso profissional com uma palavra-chave; sem PIN e sem passkey na rotina.
+- **Provisionamento:** hash PBKDF2-SHA256 com 310.000 iterações e salt aleatório gravado em `rp_owner_access_secret`; palavra-chave nunca registrada no repositório nem no log de auditoria.
+- **Servidor:** Edge Function `rp-owner-passkey` versão 12 adicionou ação `auth-secret`, que valida a palavra-chave, aplica limite de tentativas e emite sessão de 30 dias.
+- **Cliente:** `app.js` atualizado para solicitar palavra-chave e reutilizar sessão salva no mesmo aparelho; removido o caminho de passkey do botão de entrada.
+- **Interface:** modal simplificado para um único campo de palavra-chave.
+- **Verificações feitas:** arquivos atualizados no GitHub; ação `auth-secret` presente na função ativa v12; hash e salt existem no banco com comprimentos esperados; antigo caminho de cadastro passkey não é mais chamado pelo botão.
+- **Ainda pendente:** confirmação de publicação do GitHub Pages e teste funcional no aparelho da Rebeca (senha correta, senha errada, sessão persistente e sessão expirada). Portanto, ainda não marcar como concluído em produção.
