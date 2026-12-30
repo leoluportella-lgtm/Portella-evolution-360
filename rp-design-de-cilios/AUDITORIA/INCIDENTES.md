@@ -17,3 +17,13 @@
 - A função de servidor exige uma configuração inicial quando ainda não existe registro em `rp_owner_access_secret`: código de ativação de uso único e PIN de 6–12 dígitos são exigidos junto à criação da palavra-chave.
 - Após validar a palavra-chave, o aparelho precisa concluir o cadastro de passkey antes de receber sessão.
 - A aplicação não deve registrar o conteúdo da palavra-chave, código de ativação, PIN ou token.
+
+
+### Confirmação adicional — estado cadastral do banco (2026-12-30)
+- `rp_owner_access_secret`: não existe registro para o estúdio (palavra-chave ainda não cadastrada).
+- `rp_owner_passkeys`: zero aparelhos registrados.
+- `rp_passkey_challenges`: zero desafios ativos no momento da consulta.
+- `studio_access`: existe registro; código de ativação está pendente (hash presente) e PIN ainda não foi configurado.
+- A função `rp_owner_setup` consome o código de ativação de uso único, grava o PIN e cria uma sessão temporária. O código original não pode ser recuperado em texto, pois somente seu hash está armazenado.
+- **Conclusão confirmada:** o primeiro cadastro nunca foi concluído. A palavra-chave digitada não pode ser validada porque ainda não existe hash de palavra-chave cadastrado. É necessário usar o código de ativação pendente para concluir o primeiro cadastro ou, se o código anterior não estiver disponível, autorizar a emissão de um novo código que substituirá o anterior.
+- **Próximo bloqueio real:** confirmar se o responsável ainda possui o código de ativação original. Não tentar adivinhar, não revelar hashes e não desativar a autenticação.
