@@ -66,3 +66,15 @@ A Rebeca deve cadastrar no painel serviços, duração, preço se definido, What
 - A consulta de disponibilidade para 31/12/2026 retornou horários disponíveis. Um pedido pendente antigo tinha retenção temporária já expirada; não foi criado nem alterado nenhum agendamento durante esta verificação.
 - Próximo teste manual: abrir a rota cliente no celular e confirmar que não aparece “Área profissional” nem “Entrar no painel”; depois verificar se serviço e horários carregam. Não finalizar uma solicitação real sem autorização.
 - Limitação: o endpoint de publicação está ativo, mas a verificação HTTP externa do Pages ainda não pôde ser concluída nesta sessão; o workflow do Pages, entretanto, terminou com sucesso.
+
+
+## Correção da experiência da cliente — 30/12/2026 (versão simplificada)
+- A rota `cliente.html` foi reconstruída como interface independente; deixou de reutilizar o painel profissional e suas abas.
+- A cliente vê somente solicitação de agendamento, acompanhamento do pedido e Atlas (ajuda guiada).
+- O único serviço exibido é Aplicação de tufinhos; o sistema identifica o serviço ativo automaticamente via `get_public_services`, sem seletor ou botão de carregar serviço.
+- A cliente informa nome, WhatsApp, dia desejado e tamanhos dos tufinhos (8 a 20 mm, até 8 opções). Não escolhe horário. O sistema consulta a disponibilidade do dia e usa internamente o primeiro slot disponível para criar o pedido, com observação explícita para a Rebeca combinar o horário pelo WhatsApp.
+- Após o envio, número, código de consulta, dia e tamanhos ficam salvos no aparelho da cliente; o painel profissional consulta o mesmo registro no Supabase. A consulta do pedido é automática no retorno ao aparelho.
+- Atlas nesta versão oferece orientação guiada sobre agendamento, tamanhos e confirmação. Não há integração com modelo de IA no repositório; não apresentar esta ajuda guiada como chat de IA generativa até existir endpoint seguro.
+- A página e o novo script foram buscados externamente após a publicação e o conteúdo retornado mostrou apenas agendamento, acompanhamento e Atlas, sem abas, seletor de serviço ou seletor de horário.
+- GitHub Actions run #550: publicação concluída com sucesso; validações JavaScript e homologação estática concluídas. Foi adicionada validação `node --check rp-design-de-cilios/cliente-app.js` ao workflow para impedir regressão de sintaxe no script público.
+- Ainda pendente: teste operacional ponta a ponta com uma solicitação real controlada e confirmação de que o registro aparece no painel profissional e a Rebeca recebe alerta. O sistema usa o mesmo backend; notificação em segundo plano depende das permissões/configuração do navegador e não foi comprovada neste deploy.
