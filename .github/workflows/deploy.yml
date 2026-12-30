@@ -32,6 +32,8 @@ jobs:
         run: node --check cloud-sync.js
       - name: Validar central comercial
         run: node --check comercial.js
+      - name: Validar JavaScript do RP Design de Cílios
+        run: node --check rp-design-de-cilios/app.js
       - name: Validar layout e evolução
         run: node --check layout.js && node --check evolution.js && node --check evolution-graphs.js
       - name: Validar módulos avançados
