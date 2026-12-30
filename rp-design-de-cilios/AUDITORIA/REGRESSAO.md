@@ -29,3 +29,16 @@
 
 ## Resultado de cada execução
 Registrar data/hora, commit, dispositivo/navegador, passos, resultado esperado, resultado real e evidência sem dados sensíveis.
+
+
+## Execução 2026-12-30 — autenticação por palavra-chave
+- [x] Ação de validação de palavra-chave adicionada na Edge Function v12.
+- [x] Limite de tentativas aplicado no servidor.
+- [x] Hash e salt armazenados no banco; segredo não gravado em texto aberto.
+- [x] Interface alterada para um único campo de palavra-chave.
+- [x] Botão de acesso deixou de chamar fluxo de passkey.
+- [ ] Publicação GitHub Pages confirmada.
+- [ ] Teste real com palavra-chave correta no Android da Rebeca.
+- [ ] Teste real com palavra-chave incorreta.
+- [ ] Confirmar que sessão salva mantém acesso sem redigitar no mesmo aparelho.
+- [ ] Confirmar comportamento após expiração da sessão.
