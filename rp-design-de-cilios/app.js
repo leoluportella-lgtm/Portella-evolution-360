@@ -45,9 +45,40 @@ const RP_BOOKING_SEEN_KEY="rp_new_bookings_seen";
 function setBookingBadge(n){const badge=$("rpNewBookingBadge");if(!badge)return;const count=Math.max(0,Number(n)||0);badge.textContent=String(count);badge.classList.toggle("hidden",count===0)}
 async function refreshNewBookingBadge(){try{const area=$("adminArea");if(area&&!area.classList.contains("hidden")){localStorage.setItem(RP_BOOKING_SEEN_KEY,new Date().toISOString());setBookingBadge(0);return;}const after=localStorage.getItem(RP_BOOKING_SEEN_KEY)||"1970-01-01T00:00:00.000Z";const count=await rpc("rp_public_new_booking_count",{p_after:after});setBookingBadge(count)}catch(e){console.warn("Contador de novos agendamentos:",e.message)}}
 function markBookingsAsSeen(){localStorage.setItem(RP_BOOKING_SEEN_KEY,new Date().toISOString());setBookingBadge(0)}
-async function openProfessional(){markBookingsAsSeen();const area=$("adminArea");area.classList.remove("hidden");const btn=$("adminOpen");if(session){btn.disabled=true;btn.textContent="Abrindo painel…";try{await refreshDash();if(!$("dash").classList.contains("hidden")){$("adminArea").scrollIntoView({behavior:"smooth",block:"start"});return}}finally{btn.disabled=false;btn.textContent="ENTRAR NO PAINEL"}}btn.disabled=true;btn.textContent="Abrindo painel…";try{if(!window.PublicKeyCredential||!navigator.credentials)throw new Error("Este navegador não oferece autenticação segura do aparelho. Atualize o navegador ou use um aparelho compatível.");let options=null;try{const data=await passkeyCall({action:"auth-options"});options=data.options;const assertion=await navigator.credentials.get({publicKey:publicKeyOptions(options)});if(assertion){const verified=await passkeyCall({action:"auth-verify",challenge_id:data.challenge_id,response:credentialJSON(assertion)});await enter(verified.token);return;}}catch(e){if(!/Este aparelho ainda não está autorizado|autenticação nativa|Ative este aparelho|NotAllowedError|not allowed|no credentials|credential/i.test(e.message))throw e;}const registered=await registerThisDevice();if(!registered)throw new Error("A autorização do aparelho foi cancelada.");}catch(e){alert(e.message);area.classList.add("hidden")}finally{btn.disabled=false;btn.textContent="ENTRAR NO PAINEL"}}
+async function openProfessional(){
+ markBookingsAsSeen();
+ const area=$("adminArea"),gate=$("rpSecretGate"),input=$("rpSecretInput"),error=$("rpSecretError"),submit=$("rpSecretSubmit"),cancel=$("rpSecretCancel"),btn=$("adminOpen");
+ area.classList.remove("hidden");
+ if(session){
+  btn.disabled=true;btn.textContent="Abrindo painel…";
+  try{await refreshDash();if(!$("dash").classList.contains("hidden")){area.scrollIntoView({behavior:"smooth",block:"start"});return;}session="";localStorage.removeItem("rp_session");}
+  finally{btn.disabled=false;btn.textContent="ENTRAR NO PAINEL";}
+ }
+ $("rpSecretTitle").textContent="Acesso profissional";
+ $("rpSecretText").textContent="Digite a palavra-chave da Rebeca para abrir o painel.";
+ $("rpSecretConfirmWrap").classList.add("hidden");
+ $("rpSetupFields").classList.add("hidden");
+ $("rpRecoveryFields").classList.add("hidden");
+ input.value="";input.autocomplete="current-password";input.placeholder="Digite sua palavra-chave";
+ error.classList.add("hidden");error.textContent="";
+ gate.classList.remove("hidden");input.focus();
+ const close=()=>{gate.classList.add("hidden");area.classList.add("hidden");submit.onclick=null;cancel.onclick=null;};
+ cancel.onclick=close;
+ submit.onclick=async()=>{
+  const secret=input.value.trim();
+  if(secret.length<8||secret.length>128){error.textContent="Confira a palavra-chave informada.";error.classList.remove("hidden");return;}
+  submit.disabled=true;submit.textContent="Verificando…";
+  try{
+   const result=await passkeyCall({action:"auth-secret",studio_id:studioId,secret});
+   gate.classList.add("hidden");submit.onclick=null;cancel.onclick=null;
+   await enter(result.token);
+   if(!$("dash").classList.contains("hidden"))area.scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(e){error.textContent=e.message||"Não foi possível validar a palavra-chave.";error.classList.remove("hidden");}
+  finally{submit.disabled=false;submit.textContent="ENTRAR";input.value="";}
+ };
+}
 $("adminOpen").onclick=openProfessional;
-$("rpForgotPin").onclick=forgotProfessionalPin;
+
 async function enter(token){session=token;localStorage.setItem("rp_session",session);await refreshDash()}
 // A autenticação do painel é feita pelo autenticador nativo do aparelho.
 // Configuração inicial removida da interface: o PIN profissional já está provisionado.
