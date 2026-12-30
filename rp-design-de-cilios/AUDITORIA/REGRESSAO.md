@@ -42,3 +42,14 @@ Registrar data/hora, commit, dispositivo/navegador, passos, resultado esperado, 
 - [ ] Teste real com palavra-chave incorreta.
 - [ ] Confirmar que sessão salva mantém acesso sem redigitar no mesmo aparelho.
 - [ ] Confirmar comportamento após expiração da sessão.
+
+
+### Homologação em produção — 2026-12-30
+- [x] GitHub Actions de publicação concluída com sucesso no commit `3fffcd13ffd23b63cfd8e76b1a160b41698cf789`.
+- [x] Página pública carrega sem erro.
+- [x] Botão de acesso profissional visível e clicável.
+- [x] Modal mostra somente palavra-chave, Entrar e Cancelar.
+- [x] Palavra-chave correta validada no servidor e painel aberto com sucesso.
+- [ ] Palavra-chave incorreta deve ser rejeitada (não executado por indisponibilidade de sessão de navegador para novo teste).
+- [ ] Teste físico no Android da Rebeca.
+- [ ] Confirmar novamente sessão lembrada no aparelho da Rebeca e comportamento após expiração.
