@@ -38,3 +38,11 @@
 - **Interface:** modal simplificado para um único campo de palavra-chave.
 - **Verificações feitas:** arquivos atualizados no GitHub; ação `auth-secret` presente na função ativa v12; hash e salt existem no banco com comprimentos esperados; antigo caminho de cadastro passkey não é mais chamado pelo botão.
 - **Ainda pendente:** confirmação de publicação do GitHub Pages e teste funcional no aparelho da Rebeca (senha correta, senha errada, sessão persistente e sessão expirada). Portanto, ainda não marcar como concluído em produção.
+
+
+### Homologação de produção — 2026-12-30
+- **Deploy:** GitHub Actions run `52803867265` concluído com sucesso no commit `3fffcd13ffd23b63cfd8e76b1a160b41698cf789`.
+- **Interface publicada:** botão ENTRAR NO PAINEL encontrado; modal aberto e verificado com apenas o campo PALAVRA-CHAVE, botão ENTRAR e Cancelar; sem PIN, código de ativação, passkey ou texto residual do modal antigo.
+- **Teste positivo de ponta a ponta:** palavra-chave correta aceita pelo servidor; painel profissional abriu sem erro. Nenhum dado pessoal ou financeiro foi inspecionado.
+- **Persistência:** cliente armazena a sessão de 30 dias em localStorage após autenticação, conforme implementação; ainda não foi aguardada a expiração real.
+- **Pendente:** teste negativo com palavra-chave incorreta e confirmação da experiência no aparelho físico da Rebeca. A homologação de produção está funcional, mas esses testes adicionais não devem ser marcados como executados.
